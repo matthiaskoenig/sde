@@ -12,11 +12,11 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
       - run: cargo fmt --all --check
@@ -32,9 +32,16 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Allow long paths in Windows Cargo dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $sdeGitConfig = Join-Path $env:RUNNER_TEMP "sde-gitconfig"
+          git config --file $sdeGitConfig core.longpaths true
+          "GIT_CONFIG_GLOBAL=$sdeGitConfig" | Out-File -FilePath $env:GITHUB_ENV -Append
       - uses: dtolnay/rust-toolchain@stable
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10
       - run: uv sync --locked --only-dev
       - run: uv run --no-sync ruff check python scripts src
       - run: uv run --no-sync ruff format --check python scripts src
@@ -48,22 +55,22 @@ jobs:
   wasm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm --prefix js run build
       - run: npm --prefix js test
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10
       - run: uv sync --locked --only-dev
       - name: Verify the spatial SBML example
         run: uv run --no-sync python scripts/generate_spatial_example.py --check
       - name: Build and verify Zensical documentation and browser examples
         run: uv run --no-sync python scripts/build_site.py site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: site
@@ -71,14 +78,14 @@ jobs:
   native-backends:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10
       - run: uv sync --locked --only-dev
       - name: Check native nonlinear and compiler backends
         run: |
@@ -110,4 +117,4 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
