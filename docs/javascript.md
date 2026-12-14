@@ -3,8 +3,8 @@
 ## Fetch and run SBML in a browser
 
 [Build the site](development.md#build-the-browser-demo-and-zensical-documentation)
-and open [the examples](../web/index.html). Run this code in the browser
-console on that page. It loads [ou.xml](../examples/ou.xml) and selects
+and open [the examples](web/index.html). Run this code in the browser
+console on that page. It loads [ou.xml](examples/ou.xml) and selects
 Euler-Maruyama for the model's Itô noise.
 
 ```js
@@ -28,11 +28,11 @@ console.table(result.times.flatMap((time, i) => i % 50 ? [] : [{
 
 The table samples the first state every half time unit. All paths start at
 3. The population variance starts at zero and grows as the paths separate.
-For [transfer.xml](../examples/transfer.xml), add the two entries of each
+For [transfer.xml](examples/transfer.xml), add the two entries of each
 state vector to check that each path conserves the total.
 
-For [stratonovich.xml](../examples/stratonovich.xml), change the method to
-`euler_heun`. For [stiff_ou.xml](../examples/stiff_ou.xml), try
+For [stratonovich.xml](examples/stratonovich.xml), change the method to
+`euler_heun`. For [stiff_ou.xml](examples/stiff_ou.xml), try
 `drift_implicit_euler_maruyama`. WebAssembly uses the Rust Newton solver.
 A method incompatible with the model's interpretation throws an error.
 

@@ -3,7 +3,7 @@
 ## Run a conserved transfer
 
 From the repository root, run the supplied example with
-[transfer.xml](../examples/transfer.xml). The example reads SBML, runs an
+[transfer.xml](examples/transfer.xml). The example reads SBML, runs an
 Euler-Maruyama ensemble and prints the state names, noise channels and final
 means.
 
@@ -49,8 +49,8 @@ read `result.paths[0]` in the same time and state order.
 
 ## Choose a method
 
-Use `Method::EulerHeun` for [stratonovich.xml](../examples/stratonovich.xml).
-For [stiff_ou.xml](../examples/stiff_ou.xml), try
+Use `Method::EulerHeun` for [stratonovich.xml](examples/stratonovich.xml).
+For [stiff_ou.xml](examples/stiff_ou.xml), try
 `Method::DriftImplicitEulerMaruyama` and check convergence by reducing `dt`.
 See [numerical methods](numerics.md) for solver options.
 

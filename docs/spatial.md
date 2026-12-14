@@ -2,7 +2,7 @@
 
 Use `sde_spatial::BatchStepper` to apply one local model to many elements
 between transport steps. The host owns the mesh, time, scheduling and state.
-A single `sde_core::Stepper` also works for [one element at a time](../crates/core/examples/transport.rs).
+A single `sde_core::Stepper` also works for [one element at a time](crates/core/examples/transport.rs).
 
 ## Run the two-volume example
 

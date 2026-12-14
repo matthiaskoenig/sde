@@ -29,7 +29,7 @@ uv run --no-sync python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
 Open [the examples](http://127.0.0.1:8000/web/) or
-[the Zensical documentation](http://127.0.0.1:8000/docs/). The browser runs
+[the Zensical documentation](http://127.0.0.1:8000/). The browser runs
 the compiled Rust module in a Web Worker. Examples include mean reversion, geometric Brownian motion,
 conserved transfer, stiff drift, Stratonovich noise, and a spatial lattice with local noise and transport.
 Each example runs the SBML shown beside its result. Parameter sliders update the XML and
@@ -121,9 +121,8 @@ See [the JavaScript package](js/README.md).
 
 ## Documentation and scope
 
-- [Documentation](docs/index.md)
+- [Documentation](https://matthiaskoenig.github.io/sde/)
 - [Download annotated SBML examples](docs/sbml.md#download-an-example)
-- [Specification suggestions](docs/specification-suggestions.md) and [plain text](docs/specification-suggestions.txt)
 - [Implementation plan and sbmlsim-core integration](docs/implementation-plan.md)
 - [SBML annotation format and supported subset](docs/sbml.md)
 - [Spatial embedding and physical noise scaling](docs/spatial.md)

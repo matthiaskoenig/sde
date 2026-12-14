@@ -85,7 +85,7 @@ uv run --no-sync python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
 Open [the local demo](http://127.0.0.1:8000/web/) or the
-[rendered documentation](http://127.0.0.1:8000/docs/). The site builder
+[rendered documentation](http://127.0.0.1:8000/). The site builder
 runs `zensical build --strict` using `zensical.toml`. It combines the rendered
 pages with the canonical XML files, browser demo and WebAssembly module, then
 checks local links and the search index.

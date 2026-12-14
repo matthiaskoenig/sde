@@ -1,6 +1,6 @@
 [project]
 site_name = "SDE"
-site_url = "https://matthiaskoenig.github.io/sde/docs/"
+site_url = "https://matthiaskoenig.github.io/sde/"
 site_description = "Run stochastic SBML models in Python, JavaScript and Rust."
 site_author = "Matthias König"
 copyright = 'Copyright &copy; 2026 <a href="https://livermetabolism.com">Matthias König</a>'
@@ -17,7 +17,6 @@ nav = [
     { "Rust" = "rust.md" },
   ] },
   { "SBML models" = "sbml.md" },
-  { "Specification suggestions" = "specification-suggestions.md" },
   { "Numerical methods" = "numerics.md" },
   { "Spatial simulations" = "spatial.md" },
   { "sbmlsim-core" = "sbmlsim.md" },

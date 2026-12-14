@@ -2,27 +2,27 @@
 
 Run an annotated SBML model in [Python](python.md),
 [JavaScript](javascript.md) or [Rust](rust.md). All three use the same Rust
-solver. Try [the interactive examples](../web/index.html) in a browser or
+solver. Try [the interactive examples](web/index.html) in a browser or
 [choose an SBML file to download](sbml.md#download-an-example).
 Each browser example displays its SBML beside the result. Parameter sliders change the
 displayed XML and rerun that model automatically. The stochastic extension, including its
 MathML, is highlighted. Rendered SDE equations and current parameter values appear beside
 the XML.
 
-[![Open the SDE web app: parameter sliders, stochastic trajectories and highlighted SBML](images/webapp.png)](../web/index.html)
+[![Open the SDE web app: parameter sliders, stochastic trajectories and highlighted SBML](images/webapp.png)](web/index.html)
 
-[Open the interactive web app](../web/index.html) to try the models directly in your browser.
+[Open the interactive web app](web/index.html) to try the models directly in your browser.
 
 ## First simulation
 
-1. Read [ou.xml](../examples/ou.xml) as text. It describes a noisy state
+1. Read [ou.xml](examples/ou.xml) as text. It describes a noisy state
    `x` that starts at 3 and relaxes toward 1.
 2. Select Euler-Maruyama for this Itô model. Run 32 paths with a step of
    0.01 until time 2.
 3. Compare one path with the ensemble mean. Individual paths fluctuate
    while the average tends toward equilibrium.
 
-For a second experiment, run [transfer.xml](../examples/transfer.xml).
+For a second experiment, run [transfer.xml](examples/transfer.xml).
 Inspect both state trajectories and check that their sum stays constant.
 
 ## Guides
@@ -31,8 +31,6 @@ Inspect both state trajectories and check that their sum stays constant.
 - [Use implicit methods and optional SUNDIALS](numerics.md).
 - [Compile coefficients with sbmlsim-core](sbmlsim.md).
 - [Build and test the project](development.md).
-- [Review the specification suggestions](specification-suggestions.md) or
-  [download plain text](specification-suggestions.txt).
 - [Read the implementation plan](implementation-plan.md).
 
 ## Mathematical contract
@@ -65,7 +63,7 @@ strong order one for general noncommutative noise.
 
 The built-in OU model is `dx=(mu-x)/tau dt + sigma dW`, so `sigma` is the diffusion coefficient
 itself. It is not automatically divided by `tau`. Built-in examples use Itô interpretation.
-The [Stratonovich fixture](../examples/stratonovich.xml) explicitly selects Stratonovich
+The [Stratonovich fixture](examples/stratonovich.xml) explicitly selects Stratonovich
 interpretation and requires `euler_heun`.
 
 ## Shared request and result contract

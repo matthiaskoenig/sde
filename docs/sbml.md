@@ -8,12 +8,12 @@ the file contents in [Python](python.md), [JavaScript](javascript.md) or
 
 | Model | SBML file | Method | What to check |
 | --- | --- | --- | --- |
-| Ornstein-Uhlenbeck | [ou.xml](../examples/ou.xml) | `euler_maruyama` | Mean reversion toward 1 |
-| Conserved transfer | [transfer.xml](../examples/transfer.xml) | `euler_maruyama` | Constant sum of the two states |
-| Geometric Brownian motion | [geometric_brownian.xml](../examples/geometric_brownian.xml) | `euler_maruyama` | Noise grows with the state |
-| Stratonovich noise | [stratonovich.xml](../examples/stratonovich.xml) | `euler_heun` | Correct stochastic interpretation |
-| Stiff mean reversion | [stiff_ou.xml](../examples/stiff_ou.xml) | `drift_implicit_euler_maruyama` | Damping at large steps |
-| Spatial lattice | [spatial_lattice.xml](../examples/spatial_lattice.xml) | `euler_maruyama` | Coupling between adjacent sites |
+| Ornstein-Uhlenbeck | [ou.xml](examples/ou.xml) | `euler_maruyama` | Mean reversion toward 1 |
+| Conserved transfer | [transfer.xml](examples/transfer.xml) | `euler_maruyama` | Constant sum of the two states |
+| Geometric Brownian motion | [geometric_brownian.xml](examples/geometric_brownian.xml) | `euler_maruyama` | Noise grows with the state |
+| Stratonovich noise | [stratonovich.xml](examples/stratonovich.xml) | `euler_heun` | Correct stochastic interpretation |
+| Stiff mean reversion | [stiff_ou.xml](examples/stiff_ou.xml) | `drift_implicit_euler_maruyama` | Damping at large steps |
+| Spatial lattice | [spatial_lattice.xml](examples/spatial_lattice.xml) | `euler_maruyama` | Coupling between adjacent sites |
 
 The reader accepts a
 subset of SBML Level 3 Core versions 1 and 2. The private XML namespace

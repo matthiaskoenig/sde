@@ -2,12 +2,12 @@
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
-import tomllib
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from string import Template
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
@@ -22,6 +22,16 @@ def build_docs(destination: Path) -> None:
         shutil.copyfile(ROOT / "zensical.toml", project / "zensical.toml")
         shutil.copytree(ROOT / "overrides", project / "overrides")
         shutil.copytree(ROOT / "docs", docs)
+        shutil.copytree(ROOT / "web", docs / "web")
+        for source in [
+            ROOT / "js/loader.mjs",
+            ROOT / "js/runtime/sde.wasm",
+            ROOT / "crates/core/examples/transport.rs",
+            *ROOT.glob("examples/*.xml"),
+        ]:
+            target = docs / source.relative_to(ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
         subprocess.run(["zensical", "build", "--strict"], cwd=project, check=True)
         shutil.move(project / "site", destination)
 
@@ -68,24 +78,31 @@ def check_docs(docs: Path) -> None:
 
 def build(site: Path) -> None:
     """Stage an explicit set of public files in a new directory."""
-    site.mkdir(parents=True)
-    build_docs(site / "docs")
-    check_docs(site / "docs")
-    shutil.copytree(ROOT / "web", site / "web")
-    for source in [
-        ROOT / "js/loader.mjs",
-        ROOT / "js/runtime/sde.wasm",
-        ROOT / "crates/core/examples/transport.rs",
-        *ROOT.glob("examples/*.xml"),
-    ]:
-        target = site / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
-    manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    landing = Template((ROOT / "templates/landing.html").read_text(encoding="utf-8"))
-    (site / "index.html").write_text(
-        landing.substitute(version=manifest["workspace"]["package"]["version"]), encoding="utf-8"
-    )
+    if site.exists():
+        raise FileExistsError(f"Site destination already exists: {site}")
+    site.parent.mkdir(parents=True, exist_ok=True)
+    build_docs(site)
+    check_docs(site)
+    # Keep previously published documentation links working after moving to the root.
+    for target in list(site.rglob("*.html")):
+        relative = target.relative_to(site)
+        if relative.parts[0] == "web" or relative.name == "404.html":
+            continue
+        redirect = site / "docs" / relative
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        destination = target.parent if target.name == "index.html" else target
+        url = Path(os.path.relpath(destination, redirect.parent)).as_posix()
+        if target.name == "index.html":
+            url += "/"
+        url = escape(url, quote=True)
+        redirect.write_text(
+            '<!doctype html><html lang="en"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<meta http-equiv="refresh" content="0;url={url}">'
+            f'<link rel="canonical" href="{url}"><title>Documentation moved</title>'
+            f'<a href="{url}">Open documentation</a></html>',
+            encoding="utf-8",
+        )
     for page in site.rglob("*.html"):
         checker = LinkChecker(page, site)
         checker.feed(page.read_text(encoding="utf-8"))

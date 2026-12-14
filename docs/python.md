@@ -14,7 +14,7 @@ newer. Run the examples below in `uv run python`. See the
 
 ## Run an SBML ensemble
 
-Read [ou.xml](../examples/ou.xml) from disk. The model starts at 3 and
+Read [ou.xml](examples/ou.xml) from disk. The model starts at 3 and
 reverts toward 1. Its annotation specifies Itô noise, so use Euler-Maruyama.
 
 ```python
@@ -58,8 +58,8 @@ plt.legend()
 plt.show()
 ```
 
-For [stratonovich.xml](../examples/stratonovich.xml), select Euler-Heun.
-For [stiff_ou.xml](../examples/stiff_ou.xml), use the implicit drift method.
+For [stratonovich.xml](examples/stratonovich.xml), select Euler-Heun.
+For [stiff_ou.xml](examples/stiff_ou.xml), use the implicit drift method.
 
 ```python
 for name, method in [
