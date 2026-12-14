@@ -256,7 +256,10 @@ function draw() {
 worker.onmessage = ({ data }) => {
   if (data.ready) {
     ready = true;
-    if (data.version) $("release-version").textContent = `${data.version} (development)`;
+    if (data.version) {
+      $("release-version").textContent = data.version;
+      $("release-version").href = `https://github.com/matthiaskoenig/sde/releases/tag/v${encodeURIComponent(data.version)}`;
+    }
     $("run").disabled = !xml;
     status("WASM ready", true);
     simulate();

@@ -103,3 +103,55 @@ and footer visible, then rebuild the site.
 In repository settings, choose GitHub Actions as the Pages source. CI runs
 the Rust, Python and WebAssembly checks on pull requests. A successful push
 to `main` can publish the site using the `github-pages` environment.
+
+## Install a GitHub release
+
+Download the wheel for your platform and the examples ZIP from
+[GitHub Releases](https://github.com/matthiaskoenig/sde/releases). The
+`cp313-abi3` wheels support regular CPython 3.13 and newer on Linux x86-64
+with glibc 2.28 or later, macOS on Intel or Apple Silicon, and Windows x64.
+Use a fresh directory containing just the selected wheel and examples ZIP.
+For example, on a POSIX shell with Python 3.13 installed, run the following.
+
+```sh
+uv venv --python 3.13
+uv pip install ./sde-*.whl
+unzip sde-*-examples.zip
+uv run --no-project python - <<'PY'
+from pathlib import Path
+import sde
+
+xml = Path("examples/ou.xml").read_text(encoding="utf-8")
+result = sde.simulate(xml, method="euler_maruyama", t_end=2, seed=42)
+print(result["model"]["state_ids"], result["mean"][-1])
+PY
+```
+
+The wheels use the portable Rust solver. For optional SUNDIALS or compiled
+SBML support, follow the native build instructions above from a matching
+source checkout. The `.tar.gz` file is the Python source distribution.
+Install the JavaScript package with `npm install ./sde-0.1.0.tgz` for the
+initial release. It includes the compiled WebAssembly module. To run the
+static site locally, extract the site ZIP into an empty directory, switch to
+that directory and run `python -m http.server 8000 --bind 127.0.0.1`.
+
+## Prepare a draft release
+
+1. Set the workspace version in `Cargo.toml`, update local dependency versions,
+   the integration crate and `js/package.json`, and refresh both Cargo locks.
+   Add release notes at `releases/vX.Y.Z.md`.
+2. Run `uv run --no-sync python scripts/release.py check vX.Y.Z` from the
+   repository root with the development environment installed. Replace
+   `vX.Y.Z` with the actual tag throughout. Wait for CI to pass on the
+   release commit before creating and pushing its annotated tag.
+3. The Release workflow tests the four installed wheels, the installed
+   Python source package and the JavaScript package, then creates a draft
+   containing those files, the examples and site ZIPs and `SHA256SUMS`.
+   It does not publish to PyPI or npm.
+4. Download the draft assets to an empty directory and run
+   `sha256sum --check SHA256SUMS` there. Review the notes and test the
+   downloads before publishing the draft on GitHub.
+
+If an upload is interrupted, rerun the failed draft job. Existing assets
+must have identical checksums. A conflict requires review of the draft
+before retrying. The workflow refuses to replace a published release.

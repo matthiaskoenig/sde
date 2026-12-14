@@ -5,6 +5,11 @@
 
 # SDE
 
+[![CI](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml/badge.svg)](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/matthiaskoenig/sde?label=release)](https://github.com/matthiaskoenig/sde/releases/latest)
+[![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://matthiaskoenig.github.io/sde/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Stochastic differential equations in Rust, Python, and WebAssembly. One numerical kernel
 runs seeded ensembles, reads experimental SBML annotations, and supports caller-controlled
 local stepping for spatial simulations.
@@ -39,6 +44,7 @@ the XML and update with the model.
 
 ## Python
 
+Download prebuilt wheels from the [latest release](https://github.com/matthiaskoenig/sde/releases/latest).
 Build and install the native package from this checkout:
 
 ```bash
@@ -142,3 +148,14 @@ Timestep controls approximation error. There is no adaptive error estimate or au
 positivity enforcement. Population spread is not a confidence interval for the mean.
 Repeat seeds with the same model, dependency versions, grid, and target for reproducibility;
 cross-platform floating-point results can differ.
+
+## Copyright and license
+
+Copyright © 2026 [Matthias König](https://livermetabolism.com).
+
+SDE is distributed under the [MIT License](LICENSE).
+Vendored SUNDIALS code retains its [BSD 3-Clause License](crates/sundials/vendor/LICENSE)
+and [upstream notices](crates/sundials/vendor/NOTICE).
+The bundled [Public Sans](docs/stylesheets/fonts/OFL-PublicSans.txt) and
+[JetBrains Mono](docs/stylesheets/fonts/OFL-JetBrainsMono.txt) fonts use the
+SIL Open Font License 1.1.

@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: python scripts/release.py check "$GITHUB_REF_NAME"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --only-dev
+      - name: Build, install and test the Python source distribution
+        run: |
+          uv run --no-sync maturin sdist --out dist
+          uv pip install dist/*.tar.gz
+          uv run --no-sync python -m pytest -qx python/tests
+      - name: Pack and test the JavaScript package with its WebAssembly runtime
+        run: |
+          npm pack ./js --pack-destination dist
+          npm --prefix js test
+          mkdir "$RUNNER_TEMP/sde-consumer"
+          npm install --prefix "$RUNNER_TEMP/sde-consumer" --ignore-scripts --no-audit --no-fund "$PWD"/dist/*.tgz
+          cd "$RUNNER_TEMP/sde-consumer"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { createSde } from "sde";
+          const engine = await createSde();
+          assert.equal(engine.about().version, process.env.GITHUB_REF_NAME.slice(1));
+          JS
+      - name: Bundle the documentation, browser app and SBML models
+        run: |
+          uv run --no-sync python scripts/generate_spatial_example.py --check
+          uv run --no-sync python scripts/build_site.py site
+          python scripts/release.py bundle "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-packages
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Allow long paths in Windows Cargo dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Cargo's libgit2 reads XDG config but ignores GIT_CONFIG_GLOBAL.
+          $sdeXdgConfig = Join-Path $env:RUNNER_TEMP "sde-xdg-config"
+          $sdeGitConfigDir = Join-Path $sdeXdgConfig "git"
+          New-Item -ItemType Directory -Path $sdeGitConfigDir -Force | Out-Null
+          git config --file (Join-Path $sdeGitConfigDir "config") core.longpaths true
+          "XDG_CONFIG_HOME=$sdeXdgConfig" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: dtolnay/rust-toolchain@stable
+        if: runner.os != 'Linux'
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --only-dev
+      - name: Build a portable Linux wheel inside manylinux
+        if: runner.os == 'Linux'
+        uses: PyO3/maturin-action@v1.51.0
+        with:
+          target: x86_64
+          manylinux: "2_28"
+          maturin-version: v1.16.0
+          args: --locked --release --out dist --interpreter /opt/python/cp313-cp313/bin/python
+      - name: Build the native platform wheel
+        if: runner.os != 'Linux'
+        run: uv run --no-sync maturin build --locked --release --out dist --interpreter python
+      - name: Test the installed wheel
+        shell: bash
+        run: |
+          uv pip install dist/*.whl
+          uv run --no-sync python -m pytest -qx python/tests
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-wheel-${{ matrix.os }}
+          path: dist/*.whl
+          if-no-files-found: error
+          overwrite: true
+
+  draft:
+    needs: [packages, wheels]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the full release set and generate SHA-256 checksums
+        run: |
+          python scripts/release.py checksums "$GITHUB_REF_NAME"
+          cd dist
+          sha256sum --check SHA256SUMS
+      - name: Create or resume the draft release
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const draft = require('./scripts/draft_release.cjs');
+            await draft({ github, context, core });
