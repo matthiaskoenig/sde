@@ -1,0 +1,27 @@
+[package]
+name = "sde-api"
+description = "Shared simulation requests for the SDE Python and WebAssembly bindings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sde-core.workspace = true
+sde-sbml.workspace = true
+sde-spatial.workspace = true
+sde-sundials = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+sde-sbmlsim = { workspace = true, optional = true }
+
+[features]
+compiled-sbml = ["dep:sde-sbmlsim"]
+default = []
+sundials = ["dep:sde-sundials"]
+
+[lints]
+workspace = true

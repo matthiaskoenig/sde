@@ -9,3 +9,13 @@ wheels/
 # Virtual environments
 .venv
 .idea
+
+# Rust, WebAssembly, and local tooling output
+target/
+js/runtime/*.wasm
+node_modules/
+.pytest_cache/
+.ruff_cache/
+site/
+python/sde/_native*.so
+python/sde/_native*.pyd

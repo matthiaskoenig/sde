@@ -1,0 +1,18 @@
+[package]
+name = "sde-sundials"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT AND BSD-3-Clause"
+authors.workspace = true
+repository.workspace = true
+description = "Native SUNDIALS KINSOL backend for sde-core"
+
+[dependencies]
+sde-core.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+
+[lints]
+workspace = true

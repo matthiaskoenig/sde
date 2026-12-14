@@ -1,0 +1,2 @@
+# Preserve upstream formatting in the vendored SUNDIALS snapshot.
+crates/sundials/vendor/** -whitespace

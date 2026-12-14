@@ -1,0 +1,264 @@
+:root,
+[data-md-color-scheme='default'] {
+  --brand-canvas: #f7f7f5;
+  --brand-surface: #ffffff;
+  --brand-rule: #d6d9dc;
+  --brand-ink: #1d2024;
+  --brand-ink-muted: #4a5157;
+  --brand-accent: #d2462a;
+  --brand-link: var(--brand-ink);
+  --brand-tile: #1d2024;
+  /* the code: strings and numbers apart from the ink, 6.4:1 and 6.8:1 on surface */
+  --brand-code-string: #2b6a4a;
+  --brand-code-number: #8b4a12;
+  --md-text-font: 'Public Sans';
+  --md-code-font: 'JetBrains Mono';
+}
+[data-md-color-scheme='slate'] {
+  --brand-canvas: #121416;
+  --brand-surface: #1b1e21;
+  --brand-rule: #2e3338;
+  --brand-ink: #eceef0;
+  --brand-ink-muted: #aab2b9;
+  --brand-accent: #e5553a;
+  --brand-link: var(--brand-accent);
+  --brand-code-string: #8cc5a6;
+  --brand-code-number: #e0a46a;
+}
+
+/* The variables of the theme, the same mapping for both schemes. */
+[data-md-color-scheme='default'],
+[data-md-color-scheme='slate'] {
+  --md-default-fg-color: var(--brand-ink);
+  --md-default-fg-color--light: var(--brand-ink-muted);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--brand-ink) 32%, transparent);
+  --md-default-fg-color--lightest: color-mix(in srgb, var(--brand-ink) 8%, transparent);
+  --md-default-bg-color: var(--brand-canvas);
+  --md-default-bg-color--light: color-mix(in srgb, var(--brand-canvas) 70%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--brand-canvas) 30%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--brand-canvas) 12%, transparent);
+  --md-code-fg-color: var(--brand-ink);
+  --md-code-bg-color: var(--brand-surface);
+  --md-code-bg-color--light: color-mix(in srgb, var(--brand-surface) 70%, transparent);
+  --md-code-bg-color--lighter: color-mix(in srgb, var(--brand-surface) 30%, transparent);
+  --md-code-hl-color: var(--brand-ink-muted);
+  --md-code-hl-color--light: color-mix(in srgb, var(--brand-ink) 8%, transparent);
+  --md-code-hl-number-color: var(--brand-code-number);
+  --md-code-hl-special-color: var(--brand-code-number);
+  --md-code-hl-function-color: var(--brand-ink);
+  --md-code-hl-constant-color: var(--brand-code-number);
+  --md-code-hl-keyword-color: var(--brand-ink);
+  --md-code-hl-string-color: var(--brand-code-string);
+  --md-typeset-color: var(--brand-ink);
+  --md-typeset-a-color: var(--brand-link);
+  --md-typeset-table-color: var(--brand-rule);
+  --md-typeset-table-color--light: color-mix(in srgb, var(--brand-ink) 3%, transparent);
+  --md-admonition-fg-color: var(--brand-ink);
+  --md-admonition-bg-color: var(--brand-surface);
+  --md-footer-fg-color: var(--brand-ink);
+  --md-footer-fg-color--light: var(--brand-ink-muted);
+  --md-footer-fg-color--lighter: color-mix(in srgb, var(--brand-ink) 32%, transparent);
+  --md-footer-bg-color: var(--brand-canvas);
+  --md-footer-bg-color--dark: var(--brand-canvas);
+  /* the kinds of the symbols of the API reference (mkdocstrings) in the colours of the code */
+  --doc-symbol-parameter-fg-color: var(--brand-ink-muted);
+  --doc-symbol-type_parameter-fg-color: var(--brand-ink-muted);
+  --doc-symbol-attribute-fg-color: var(--brand-code-number);
+  --doc-symbol-function-fg-color: var(--brand-code-string);
+  --doc-symbol-method-fg-color: var(--brand-code-string);
+  --doc-symbol-class-fg-color: var(--brand-ink);
+  --doc-symbol-type_alias-fg-color: var(--brand-ink);
+  --doc-symbol-module-fg-color: var(--brand-ink);
+}
+/* Primary and accent are ink, so the theme sets no text in vermilion and no text on it;
+   the signals below set the vermilion where it belongs. */
+[data-md-color-primary='custom'] {
+  --md-primary-fg-color: var(--brand-ink);
+  --md-primary-fg-color--light: var(--brand-ink-muted);
+  --md-primary-fg-color--dark: var(--brand-ink);
+  --md-primary-bg-color: var(--brand-canvas);
+  --md-primary-bg-color--light: color-mix(in srgb, var(--brand-canvas) 70%, transparent);
+}
+[data-md-color-accent='custom'] {
+  --md-accent-fg-color: var(--brand-ink);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--brand-ink) 8%, transparent);
+  --md-accent-bg-color: var(--brand-canvas);
+  --md-accent-bg-color--light: color-mix(in srgb, var(--brand-canvas) 70%, transparent);
+}
+
+/* Headings and the title of the header in ink; the dark palette of the theme writes them
+   in white. */
+[data-md-color-scheme] .md-header__title,
+[data-md-color-scheme] .md-typeset :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--brand-ink);
+}
+.md-typeset h1,
+.md-typeset h2 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-typeset .highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) {
+  font-weight: 600;
+}
+
+/* Links: the link colour with a vermilion underline, thicker on hover and focus. */
+.md-typeset a {
+  text-decoration-color: var(--brand-accent);
+  text-decoration-thickness: 0.05rem;
+  text-underline-offset: 0.2em;
+}
+.md-typeset a:focus,
+.md-typeset a:hover,
+.md-typeset a:focus code,
+.md-typeset a:hover code {
+  color: var(--md-typeset-a-color);
+  text-decoration-thickness: 0.1rem;
+}
+
+/* Focus rings in vermilion. */
+.md-typeset a.focus-visible,
+.md-typeset pre > code,
+.md-typeset summary.focus-visible,
+.md-option.focus-visible + label,
+.md-skip,
+.md-clipboard,
+.md-code__button,
+.md-footer__link,
+.md-header__button,
+.md-nav__link.focus-visible,
+.md-pagination__link.focus-visible,
+.md-source,
+.md-tabs__link {
+  outline-color: var(--brand-accent);
+}
+.md-typeset .md-input:focus {
+  border-bottom-color: var(--brand-accent);
+}
+
+/* The current page: ink on a tint, marked by a vermilion bar; the current section of the
+   table of contents in ink. */
+.md-nav--primary .md-nav__item .md-nav__link--active {
+  box-shadow: inset 0.1rem 0 0 var(--brand-accent);
+}
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active code {
+  color: var(--brand-ink);
+}
+
+/* The selected tab of a tabbed block. */
+.js .md-typeset .tabbed-labels::before {
+  background: var(--brand-accent);
+}
+
+/* Hairlines in rule: the header once the page scrolls, the footer, rules and tables. */
+.md-header--shadow {
+  box-shadow: 0 0.05rem 0 var(--brand-rule);
+}
+.md-footer {
+  border-top-color: var(--brand-rule);
+}
+.md-typeset hr {
+  border-bottom-color: var(--brand-rule);
+}
+
+/* Code and admonitions on surface with a hairline, since surface is close to canvas. */
+.md-typeset code:not(.doc-symbol) {
+  box-shadow: inset 0 0 0 0.05rem var(--brand-rule);
+}
+.md-typeset pre > code {
+  box-shadow: inset 0 0 0 0.05rem var(--brand-rule);
+}
+/* `[class]` outweighs the tint the theme gives each type (`.md-typeset .admonition.tip`) */
+.md-typeset :is(.admonition, details)[class] {
+  background-color: var(--brand-surface);
+  border: 0.05rem solid var(--brand-rule);
+  border-left: 0.1rem solid var(--brand-ink-muted);
+}
+.md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::before {
+  background-color: var(--brand-ink-muted);
+}
+.md-typeset :is(.admonition, details) > summary::after {
+  color: var(--brand-ink-muted);
+}
+.md-typeset
+  :is(.admonition, details)[class]:is(
+    .warning,
+    .caution,
+    .attention,
+    .danger,
+    .error,
+    .failure,
+    .fail,
+    .missing,
+    .bug
+  ) {
+  border-left-color: var(--brand-accent);
+}
+.md-typeset
+  :is(.admonition, details):is(
+    .warning,
+    .caution,
+    .attention,
+    .danger,
+    .error,
+    .failure,
+    .fail,
+    .missing,
+    .bug
+  )
+  > :is(.admonition-title, summary)::before {
+  background-color: var(--brand-accent);
+}
+
+/* Corners: square by default, 2 px for inputs and buttons, 4 px at most. */
+.md-typeset code,
+.md-typeset pre > code,
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset .md-tag,
+.md-typeset .grid.cards > ol > li,
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card,
+.md-content__button,
+.md-nav__link,
+.md-nav__source,
+.md-pagination > *,
+.md-sidebar--primary,
+.md-sidebar--secondary .md-sidebar__inner {
+  border-radius: 0;
+}
+.md-typeset kbd,
+.md-typeset .md-button,
+.md-search__button,
+.md-search__button::after,
+.md-select__inner,
+.md-top,
+.md-sidebar--secondary .md-sidebar-button {
+  border-radius: 2px;
+}
+.md-dialog,
+.md-tooltip,
+.md-tooltip2__inner,
+.md-consent__form {
+  border-radius: 4px;
+}
+
+.md-header__button.md-logo img,
+.md-nav .md-nav__title[for='__drawer'] .md-logo img {
+  width: 32px;
+  height: 32px;
+}
+.md-nav .md-nav__title[for='__drawer'] .md-logo {
+  width: 32px;
+  height: 32px;
+}
+
+/* A figure of two files, one per scheme: `image.svg#only-light` and `image.svg#only-dark`. */
+[data-md-color-scheme='default'] img[src$='#only-dark'],
+[data-md-color-scheme='slate'] img[src$='#only-light'] {
+  display: none;
+}
+
+[data-md-color-scheme='slate'] .md-logo img[src$='/mark.svg'] {
+  content: url('../images/brand/mark-dark.svg');
+}

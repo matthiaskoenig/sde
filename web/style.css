@@ -1,0 +1,142 @@
+:root {
+  --ink: #1d2024;
+  --muted: #4a5157;
+  --line: #d6d9dc;
+  --accent: #d2462a;
+  color: var(--ink);
+  background: #f7f7f5;
+  font: 15px/1.5 "Public Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+[hidden], .jump { display: none }
+body, h1, h2, h3, p, fieldset, dd, dl { margin: 0 }
+.wrap { width: 95%; max-width: 1540px; margin: auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar, .heading, .legend, #models { display: flex; align-items: center }
+.bar { height: 72px; gap: 20px; font-size: 14px }
+.brand { margin-left: -8px }
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 24px;
+  padding: 14px 0 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+footer a { color: inherit; font-weight: inherit; text-decoration-color: #9da2a5 }
+footer a:hover { text-decoration-color: var(--accent) }
+#status { margin-left: auto; color: var(--muted); font-size: 13px }
+#status::before { content: ""; display: inline-block; width: 7px; height: 7px; background: #bf8738; border-radius: 50%; margin-right: 7px }
+#status.ready::before { background: #0c9970 }
+a, .link { color: var(--ink); text-decoration: underline var(--accent); text-underline-offset: 3px; font-weight: 550 }
+a:hover, .link:hover { text-decoration-thickness: 2px }
+h1 { margin: 20px 0 4px; font-size: clamp(28px, 3vw, 40px); line-height: 1.2; letter-spacing: -.045em }
+p { color: var(--muted) }
+#models { padding: 0; gap: 8px; border: 0; margin: 24px 0 18px; flex-wrap: wrap }
+legend, #models input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+#models span { display: block; padding: 8px 15px; border-radius: 3px; cursor: pointer; border: 1px solid var(--line); background: white; font-size: 14px }
+#models span:hover { border-color: var(--accent) }
+#models :checked + span { background: var(--ink); color: white; border-color: var(--ink) }
+#models :focus-visible + span, :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.layout { display: grid; grid-template-columns: 264px minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; margin-bottom: 36px; align-items: start }
+aside, .results, #source, dialog { background: white; border: 1px solid var(--line); border-radius: 4px; min-width: 0 }
+.section { padding: 16px }
+.section + .section { border-top: 1px solid var(--line) }
+.section h2, h3 { font-size: 16px; letter-spacing: -.02em; margin-bottom: 13px }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.grid > :only-child { grid-column: 1/-1 }
+label { font-size: 13px; font-weight: 550; display: block }
+input, select, textarea, button { font: inherit; color: inherit; border-radius: 2px }
+input, select, textarea { font-size: 14px; font-weight: 450; background: #fff; display: block; border: 1px solid #bdc3c8; margin-top: 4px; padding: 8px 10px; width: 100% }
+textarea { min-height: 160px; resize: vertical; font: 12px/1.45 "JetBrains Mono", monospace }
+#method { margin-bottom: 12px }
+button { cursor: pointer; border: none; background: none; padding: 0 }
+.link { font-size: 12px; display: block; margin: 8px 0 18px auto }
+#run { background: var(--ink); padding: 11px; color: white; width: 100%; font-weight: 600 }
+#run:hover { background: var(--muted) }
+#run:disabled { opacity: .6; cursor: wait }
+.results { padding: 20px; align-self: stretch }
+.heading { justify-content: space-between; gap: 12px; align-items: start }
+.heading h2 { font-size: 23px; letter-spacing: -.035em; margin-bottom: 3px; overflow-wrap: anywhere }
+.heading p { font-size: 14px }
+#variable { min-width: 100px; max-width: 40% }
+#equations { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line) }
+#equations h3 { margin-bottom: 8px; font-size: 13px }
+#equation-list { max-height: 210px; overflow: auto; padding: 0 3px 4px }
+.equation + .equation { margin-top: 14px }
+.equation h4 { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--muted) }
+.equation math { font-size: 1.25em; margin: 4px 0; text-align: left }
+.equation-parameters { margin-top: 6px; color: var(--muted); font-size: 12px }
+.equation-parameters math { font-size: 1em }
+.equation-error { color: #962e17; font-size: 13px }
+#error { color: #983b26; margin-top: 20px; overflow-wrap: anywhere }
+.legend { gap: 8px 20px; flex-wrap: wrap; margin-top: 22px; color: var(--muted); font-size: 13px }
+#axis { overflow-wrap: anywhere }
+.legend span::before { content: ""; display: inline-block; width: 20px; margin-right: 7px; vertical-align: middle }
+.path::before { border-top: 2px solid #85a9ca }
+.average::before { border-top: 3px solid #d2462a }
+.band::before { height: 11px; background: #f9e3da; border-radius: 2px }
+canvas { display: block; width: 100%; height: 340px; margin: 12px 0 }
+#heat { height: 180px }
+dl { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 18px 0 10px }
+dt, #caption { color: var(--muted); font-size: 13px; overflow-wrap: anywhere }
+dd { font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: clamp(17px, 2vw, 24px); letter-spacing: -.03em; overflow-wrap: anywhere }
+#parameters > div { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 2px 6px }
+#parameters > div + div { margin-top: 6px }
+#parameters label { overflow-wrap: anywhere }
+#parameters input[type="number"] { margin: 0; padding: 4px 6px; font-size: 13px }
+input[type="range"] { grid-column: 1/-1; accent-color: var(--ink); margin: 0; padding: 0; cursor: pointer; height: 20px }
+input:user-invalid { border-color: var(--accent) }
+#source { align-self: stretch; display: flex; flex-direction: column; padding: 14px 0 0 }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 0 14px 10px }
+.toolbar h2 { font-size: 17px; margin-right: auto }
+.toolbar .link { margin: 0; font-size: 13px }
+#extension, #xml .sde { color: #962e17; background: #ffe6de; font-weight: 650 }
+#extension { padding: 3px 6px; font-size: 13px; margin-right: auto }
+#extension:disabled { visibility: hidden }
+#source pre {
+  position: relative; flex: 1; contain: size; min-height: 480px; margin: 0; padding: 12px;
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid var(--line);
+  background: #fafaf9; tab-size: 2; font: 12px/1.55 "JetBrains Mono", monospace;
+}
+#xml { font: inherit }
+#xml span { color: #315979 }
+dialog { width: min(840px, 94vw); color: var(--ink); padding: 22px }
+dialog::backdrop { background: #1d202475 }
+dialog p { margin: 8px 0 }
+dialog textarea { height: 50vh; white-space: pre; overflow-wrap: normal }
+dialog .toolbar { justify-content: end; padding: 8px 0 0 }
+#apply { padding: 8px 16px; color: white; background: var(--ink) }
+#xml-error { color: #962e17 }
+@media (max-width: 1100px) {
+  #source { grid-column: 1/-1 }
+  #source pre { flex: auto; height: 560px }
+  .wrap { width: 92% }
+  .layout { grid-template-columns: 260px minmax(0, 1fr); gap: 12px }
+  .results, .section { padding: 16px }
+  .heading { flex-wrap: wrap }
+}
+@media (max-width: 740px) {
+  .jump { display: inline-block; margin: 12px 12px 0 0 }
+  .layout { grid-template-columns: minmax(0, 1fr) }
+  .results { grid-row: 1 }
+  .bar { gap: 12px; height: 60px }
+  h1 { margin-top: 20px }
+  #models { margin-top: 16px; gap: 6px }
+  #models span { font-size: 13px; padding: 7px 10px }
+  canvas { height: 270px }
+  .legend { gap: 7px 12px }
+}
+@media (max-width: 355px) {
+  .bar { flex-wrap: wrap; height: auto; gap: 0 14px; padding-bottom: 8px }
+  .brand { margin-right: auto }
+  #status { order: 1; width: 100% }
+  dd { font-size: 13px }
+}
+@media (min-width: 356px) and (max-width: 520px) {
+  #models { display: grid; grid-template-columns: repeat(2, 1fr); text-align: center }
+  dd { font-size: 15px }
+}

@@ -1,11 +1,49 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
 [project]
 name = "sde"
-version = "0.1.0"
-description = "Add your description here"
+description = "Embeddable stochastic differential equation solvers in Rust, Python, and WebAssembly"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = [
-    "diffeqpy",
-    "matplotlib",
-    "pandas",
+license = "MIT"
+license-files = ["LICENSE", "crates/sundials/vendor/LICENSE", "crates/sundials/vendor/NOTICE"]
+authors = [{ name = "Matthias König", email = "konigmatt@googlemail.com" }]
+dynamic = ["version"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/matthiaskoenig/sde"
+Issues = "https://github.com/matthiaskoenig/sde/issues"
+
+[dependency-groups]
+dev = [
+    "maturin>=1.16,<2",
+    "pytest>=9",
+    "ruff>=0.15",
+    "zensical>=0.1.6",
 ]
+reference = ["diffeqpy", "matplotlib", "pandas"]
+
+[tool.maturin]
+manifest-path = "crates/python/Cargo.toml"
+python-source = "python"
+module-name = "sde._native"
+features = ["extension-module"]
+include = [
+    { path = "crates/sundials/**/*", format = "sdist" },
+    { path = "integrations/sbmlsim-core/**/*", format = "sdist" },
+    { path = "examples/*.xml", format = "sdist" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+addopts = "-q -x"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

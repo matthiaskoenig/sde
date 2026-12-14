@@ -1,0 +1,23 @@
+{
+  "name": "sde",
+  "version": "0.1.0",
+  "description": "Seeded stochastic differential equation simulations in WebAssembly",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthiaskoenig/sde.git",
+    "directory": "js"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./loader.mjs",
+    "./runtime/sde.wasm": "./runtime/sde.wasm"
+  },
+  "files": ["loader.mjs", "runtime/sde.wasm"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "test": "node build.mjs --check && node --test test/*.test.mjs"
+  }
+}

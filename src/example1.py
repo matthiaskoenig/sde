@@ -1,53 +1,35 @@
-from diffeqpy import de
-import matplotlib.pyplot as plt
+"""Compare deterministic and stochastic mean reversion using the native solver.
 
-# ------------------------------
-mu = 1.0
-tau = 1.0
-# ------------------------------
+Run with ``uv run python src/example1.py``. Open the browser lab for plots.
+"""
 
-def f(y, p, t):
-    return -(mu - y) / tau
+from sde import SimulationResult, simulate
 
 
-def example_ode(mu, tau):
-    """SBML."""
+def example_ode(mu: float, tau: float) -> SimulationResult:
+    """Integrate the deterministic zero-noise limit with fixed Euler steps."""
+    return simulate(
+        {"kind": "ornstein_uhlenbeck", "mu": mu, "tau": tau, "sigma": 0.0, "initial": 10.0},
+        t_end=10.0,
+        dt=0.01,
+        trajectories=1,
+    )
 
 
-
-    y0 = 10
-    tspan = (0., 1.)
-    prob = de.ODEProblem(f, y0, tspan)
-    sol = de.solve(prob)
-
-
-    f, ax = plt.subplot(nrows=1, ncols=1)
-    ax.plot(sol.t, sol.u)
-    ax.set_xlabel('time')
-    ax.set_ylabel('y')
-
-    plt.show()
-
-def example_sde(mu, tau):
-    """SBML."""
-
-    def f(y, p, t):
-        return (mu - y)/tau
-
-    y0 = 10
-    tspan = (0., 10.)
-    prob = de.ODEProblem(f, y0, tspan)
-    sol = de.solve(prob)
-
-    f, ax = plt.subplot(nrows=1, ncols=1)
-    ax.plot(sol.t, sol.u)
-    ax.set_xlabel('time')
-    ax.set_ylabel('y')
-
-    plt.show()
+def example_sde(mu: float, tau: float, sigma: float = 0.6) -> SimulationResult:
+    """Integrate the Itô equation with an explicitly specified noise coefficient."""
+    return simulate(
+        {"kind": "ornstein_uhlenbeck", "mu": mu, "tau": tau, "sigma": sigma, "initial": 10.0},
+        t_end=10.0,
+        dt=0.01,
+        trajectories=32,
+        seed=42,
+    )
 
 
 if __name__ == "__main__":
-
-    example_ode(mu, tau)
-
+    for label, result in [("ODE limit", example_ode(1.0, 1.0)), ("SDE", example_sde(1.0, 1.0))]:
+        print(
+            f"{label}: final mean={result['mean'][-1][0]:.6f}, "
+            f"variance={result['variance'][-1][0]:.6f}"
+        )

@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "sde-sbmlsim"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+description = "Native sbmlsim-core coefficient compiler for sde-core"
+
+[features]
+node-tests = []
+
+[dependencies]
+sde-core = { path = "../../crates/core" }
+sde-sbml = { path = "../../crates/sbml" }
+roxmltree = "0.21"
+sbmlsim-sbml = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+sbmlsim-ir = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+sbmlsim-c = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+sbmlsim-engine = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+sbmlsim-abi = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+
+[dev-dependencies]
+sbmlsim-codegen = { git = "https://github.com/matthiaskoenig/sbmlsim-core.git", tag = "v0.88.0" }
+tempfile = "3"

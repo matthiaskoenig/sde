@@ -1,0 +1,27 @@
+[package]
+name = "sde-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Python bindings for stochastic differential equation solvers"
+license.workspace = true
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[features]
+compiled-sbml = ["sde-api/compiled-sbml"]
+sundials = ["sde-api/sundials"]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pyo3.workspace = true
+sde-api.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

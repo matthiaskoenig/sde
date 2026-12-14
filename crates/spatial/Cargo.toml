@@ -1,0 +1,19 @@
+[package]
+name = "sde-spatial"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Packed local reaction steps for spatial SDE hosts"
+
+[dependencies]
+serde.workspace = true
+sde-core.workspace = true
+
+[dev-dependencies]
+sde-sbml.workspace = true
+
+[lints]
+workspace = true

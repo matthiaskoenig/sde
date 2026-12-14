@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDE · Stochastic trajectories</title>
+  <link rel="stylesheet" href="../docs/stylesheets/fonts.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="../docs/images/brand/favicon.svg">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <img class="brand" src="../docs/images/brand/logo.svg" width="100" height="48" alt="SDE">
+      <span id="status" role="status">Loading WebAssembly</span>
+      <a href="../docs/">Docs</a>
+      <a href="https://github.com/matthiaskoenig/sde">Source ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Stochastic trajectories</h1>
+    <p>Adjust a model parameter to update the SBML and rerun the simulation. Keep the seed fixed to compare paths.</p>
+    <form id="controls">
+      <fieldset id="models"><legend>Choose a model</legend></fieldset>
+      <div class="layout">
+        <aside id="settings">
+          <div class="section"><h2>Model parameters</h2><div id="parameters"></div></div>
+          <div class="section">
+            <h2>Simulation</h2>
+            <label>Integrator
+              <select id="method">
+                <option value="euler_maruyama">Euler-Maruyama (Itô)</option>
+                <option value="drift_implicit_euler_maruyama">Drift-implicit EM (Itô)</option>
+                <option value="euler_heun">Euler-Heun (Stratonovich)</option>
+              </select>
+            </label>
+            <div class="grid">
+              <label>End time<input id="end" type="number" step="any" min="0.01" max="100" value="10" required></label>
+              <label>Step size<input id="dt" type="number" step="any" min="0.001" max="1" value="0.05" required></label>
+              <label>Paths<input id="paths" type="number" min="1" max="256" value="64" required></label>
+              <label>Seed<input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+            </div>
+            <button type="button" class="link" id="shuffle">New random seed</button>
+            <button id="run" disabled>Run simulation</button>
+          </div>
+        </aside>
+        <section class="results" aria-label="Simulation results">
+          <div class="heading">
+            <div>
+              <h2 id="title"></h2><p id="description"></p>
+            </div>
+            <label id="variable">State<select id="state"></select></label>
+          </div>
+          <section id="equations" aria-labelledby="equations-title" hidden>
+            <h3 id="equations-title">SDE equations</h3>
+            <div id="equation-list"></div>
+          </section>
+          <p role="alert" hidden id="error"></p>
+          <div id="output" hidden>
+            <div class="legend">
+              <strong id="axis"></strong>
+              <span class="path" id="sample"></span>
+              <span class="average">Mean</span>
+              <span class="band">Mean ± 1 SD</span>
+            </div>
+            <canvas id="chart" role="img"></canvas>
+            <div id="field" hidden>
+              <h3>Spatial mean by element</h3>
+              <canvas id="heat" role="img"></canvas>
+            </div>
+            <dl>
+              <div><dt>Final mean</dt><dd id="mean"></dd></div>
+              <div><dt>Final SD</dt><dd id="sd"></dd></div>
+              <div><dt>Final variance</dt><dd id="variance"></dd></div>
+            </dl>
+            <p id="caption"></p>
+            <a class="jump" href="#settings">Edit parameters ↓</a>
+            <a class="jump" href="#source">View SBML ↓</a>
+          </div>
+        </section>
+        <section id="source" aria-labelledby="source-title">
+          <div class="toolbar">
+            <h2 id="source-title">SBML XML</h2>
+            <button type="button" class="link" id="edit" disabled>Edit</button>
+            <button type="button" class="link" id="copy" disabled>Copy</button>
+            <button type="button" class="link" id="download" disabled>Download</button>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="extension" disabled>SDE extension ↓</button>
+            <button type="button" class="link" id="reset">Reset model</button>
+          </div>
+          <pre tabindex="0" aria-label="Current SBML document"><code id="xml"></code></pre>
+        </section>
+      </div>
+    </form>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Edit SBML XML</h2>
+    <p>Paste a model or edit the current one. Applying the XML replaces the model parameters.</p>
+    <textarea id="draft" aria-label="SBML XML" spellcheck="false"></textarea>
+    <p id="xml-error" role="alert"></p>
+    <div class="toolbar">
+      <button type="button" class="link" id="cancel">Cancel</button>
+      <button type="button" id="apply">Apply XML</button>
+    </div>
+  </dialog>
+  <footer class="wrap">
+    <span>
+      Built with <a href="../docs/">SDE</a>
+      <a id="release-version" href="https://github.com/matthiaskoenig/sde/releases">version unavailable</a>
+      · <a href="https://github.com/matthiaskoenig/sde">GitHub</a> (MIT)
+    </span>
+    <span>© 2026 Matthias König · <a href="https://livermetabolism.com">livermetabolism.com</a></span>
+  </footer>
+</body>
+</html>
