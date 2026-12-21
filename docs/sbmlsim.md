@@ -3,7 +3,7 @@
 The optional Rust crate `sde-sbmlsim` compiles [annotated SBML](sbml.md) into a
 native model for `sde_core::Stepper` or `sde_core::simulate`. It lives in a separate
 Cargo workspace under `integrations/sbmlsim-core`. Its lock file pins the compiler
-and engine to [sbmlsim-core v0.90.0](https://github.com/matthiaskoenig/sbmlsim-core/releases/tag/v0.90.0).
+and engine to [sbmlsim-core v0.100.0](https://github.com/matthiaskoenig/sbmlsim-core/releases/tag/v0.100.0).
 Default Python, WebAssembly and Rust builds omit the native compiler. Cargo may
 still fetch its pinned Git dependencies during dependency resolution.
 
