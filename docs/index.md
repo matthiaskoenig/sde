@@ -13,6 +13,18 @@ the XML.
 
 [Open the interactive web app](web/index.html) to try the models directly in your browser.
 
+## Install
+
+| Language | Package | Install |
+| --- | --- | --- |
+| Python | [sde-core](https://pypi.org/project/sde-core/) on PyPI, imported as `sde` | `pip install sde-core` |
+| JavaScript | [@konigmatt/sde-core](https://www.npmjs.com/package/@konigmatt/sde-core) on npm | `npm install @konigmatt/sde-core` |
+| Rust | [sde-core](https://crates.io/crates/sde-core), [sde-sbml](https://crates.io/crates/sde-sbml), [sde-spatial](https://crates.io/crates/sde-spatial) and [sde-sundials](https://crates.io/crates/sde-sundials) on crates.io | `cargo add sde-core sde-sbml` |
+
+The package names differ from the project name because `sde` belongs to
+other projects on these registries. All packages of a release share one
+version.
+
 ## First simulation
 
 1. Read [ou.xml](examples/ou.xml) as text. It describes a noisy state
