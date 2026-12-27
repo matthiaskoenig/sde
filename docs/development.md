@@ -165,27 +165,54 @@ If an upload is interrupted, rerun the failed draft job. Existing assets
 must have identical checksums. A conflict requires review of the draft
 before retrying. The workflow refuses to replace a published release.
 
-If a Publish job fails, rerun it, or start the workflow manually with the
-release tag. Versions which a registry already holds are skipped.
+If a Publish job fails, rerun it, or start the workflow manually from `main`
+with the release tag to use the current workflow file. Versions which a
+registry already holds are skipped.
 
-## Configure registry publishing
+## Registry publishing
 
 The Publish workflow authenticates with OpenID Connect trusted publishing
 and stores no registry tokens. Each registry trusts the repository
 `matthiaskoenig/sde`, the workflow `publish.yml` and one GitHub environment.
-Create the environments `pypi`, `npm` and `crates-io` in the repository
-settings. Required reviewers on them add an approval before each upload.
+Required reviewers on an environment add an approval before each upload.
 
-- On PyPI, add a pending trusted publisher for the project `sde-core` with
-  the environment `pypi`. The first workflow run creates the project.
-- On npm and crates.io a package must exist before it can trust a workflow.
-  Publish the first version by hand from the release tag after the draft
-  is published. Run `npm publish ./konigmatt-sde-core-X.Y.Z.tgz --access public` on the
-  downloaded release file, and `cargo publish --locked -p` for `sde-core`,
-  `sde-sbml`, `sde-spatial` and `sde-sundials` in this order. Then add the
-  trusted publisher in the settings of the npm package with the environment
-  `npm`, and of each crate with the environment `crates-io`. Rerun the failed
-  Publish jobs to confirm the configuration.
+| Registry | Packages | Environment |
+| --- | --- | --- |
+| [PyPI](https://pypi.org/project/sde-core/) | `sde-core` | `pypi` |
+| [npm](https://www.npmjs.com/package/@konigmatt/sde-core) | `@konigmatt/sde-core` | `npm` |
+| [crates.io](https://crates.io/crates/sde-core) | `sde-core`, `sde-sbml`, `sde-spatial`, `sde-sundials` | `crates-io` |
 
-`sde-api` is not published to crates.io because its optional compiled SBML
-backend depends on sbmlsim-core by git tag.
+The names `sde` on all three registries belong to other projects. npm also
+rejects the unscoped name `sde-core` as too similar to an existing package,
+so the JavaScript package uses the scope of the publishing npm account.
+Version 0.1.2 is on PyPI and GitHub only. `sde-api` is not published to
+crates.io because its optional compiled SBML backend depends on
+sbmlsim-core by git tag.
+
+The trusted publishers are configured in the settings of the PyPI project,
+of the npm package and of each crate. Check these settings first if a
+Publish job fails to authenticate. npm does not verify them when they are
+saved.
+
+### Add a package
+
+PyPI accepts a pending trusted publisher for a project which does not exist
+yet. The first workflow run then creates the project.
+
+On npm and crates.io a package must exist before it can trust a workflow.
+Publish the draft release, let the Publish job of the new package fail and
+upload its first version by hand:
+
+- For npm, download the `.tgz` file of the release, run `npm login` and
+  `npm publish ./konigmatt-sde-core-X.Y.Z.tgz --access public`. The leading
+  `./` matters, since npm reads other relative paths as a GitHub repository.
+- For crates.io, create an API token in the account settings and paste it
+  into `cargo login`, which does not echo the input. From a checkout of the
+  release tag, run `cargo publish --locked -p` for each crate after its
+  dependencies. The current order is `sde-core`, `sde-sbml`, `sde-spatial`
+  and `sde-sundials`. Add a new crate to the list in `publish.yml`.
+
+Then add the trusted publisher in the settings of the package and start the
+Publish workflow manually from `main` with the release tag. Every job skips
+the versions which exist and passes. A rerun of the failed run would use
+the workflow file of the release instead.
