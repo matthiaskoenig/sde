@@ -180,7 +180,7 @@ settings. Required reviewers on them add an approval before each upload.
   the environment `pypi`. The first workflow run creates the project.
 - On npm and crates.io a package must exist before it can trust a workflow.
   Publish the first version by hand from the release tag after the draft
-  is published. Run `npm publish sde-core-X.Y.Z.tgz --access public` on the
+  is published. Run `npm publish ./sde-core-X.Y.Z.tgz --access public` on the
   downloaded release file, and `cargo publish --locked -p` for `sde-core`,
   `sde-sbml`, `sde-spatial` and `sde-sundials` in this order. Then add the
   trusted publisher in the settings of the npm package with the environment

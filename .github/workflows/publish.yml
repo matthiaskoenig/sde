@@ -107,7 +107,8 @@ jobs:
             echo "$published"
             exit 1
           fi
-          npm publish "dist/sde-core-$VERSION.tgz" --access public
+          # A leading ./ marks a file. npm reads a bare dist/name as a GitHub repository.
+          npm publish "./dist/sde-core-$VERSION.tgz" --access public
 
   crates:
     needs: assets
