@@ -209,10 +209,13 @@ impl SimulationOptions {
 
 /// Steps of size `dt` from `start` to a later `end`, the last one shortened if needed.
 fn step_count(start: f64, end: f64, dt: f64) -> f64 {
-    // Avoid adding an extra tiny step for roundoff near an integer.
+    // Avoid adding an extra tiny step for roundoff near an integer. The difference of the
+    // times is off by a unit in the last place of the times, not of the difference, so the
+    // tolerance of the ratio scales with their magnitude.
     let ratio = (end - start) / dt;
     let rounded = ratio.round();
-    if start + rounded * dt == end || (ratio - rounded).abs() <= 4.0 * f64::EPSILON * ratio {
+    let tolerance = 4.0 * f64::EPSILON * start.abs().max(end.abs()) / dt;
+    if start + rounded * dt == end || (ratio - rounded).abs() <= tolerance {
         rounded
     } else {
         ratio.ceil()
