@@ -8,7 +8,7 @@
 [![CI](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml/badge.svg)](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/matthiaskoenig/sde?label=release)](https://github.com/matthiaskoenig/sde/releases/latest)
 [![PyPI](https://img.shields.io/pypi/v/sde-core?label=pypi)](https://pypi.org/project/sde-core/)
-[![npm](https://img.shields.io/npm/v/sde-core?label=npm)](https://www.npmjs.com/package/sde-core)
+[![npm](https://img.shields.io/npm/v/@konigmatt/sde-core?label=npm)](https://www.npmjs.com/package/@konigmatt/sde-core)
 [![crates.io](https://img.shields.io/crates/v/sde-core?label=crates.io)](https://crates.io/crates/sde-core)
 [![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://matthiaskoenig.github.io/sde/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -122,14 +122,14 @@ released compiler. Default Python and WASM builds do not need a runtime C compil
 
 ## JavaScript and WASM
 
-Install the [sde-core](https://www.npmjs.com/package/sde-core) package from npm. It includes
+Install the [@konigmatt/sde-core](https://www.npmjs.com/package/@konigmatt/sde-core) package from npm. It includes
 the compiled WebAssembly module.
 
 ```bash
-npm install sde-core
+npm install @konigmatt/sde-core
 ```
 
-Import `createSde` from `"sde-core"`. In this checkout, build the WebAssembly module, save
+Import `createSde` from `"@konigmatt/sde-core"`. In this checkout, build the WebAssembly module, save
 this as `run.mjs` in the repository root and run `node run.mjs`. For a browser, see
 [JavaScript](docs/javascript.md).
 

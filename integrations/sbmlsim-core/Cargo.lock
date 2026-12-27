@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "sde-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "rand",
  "rand_chacha",
@@ -777,7 +777,7 @@ dependencies = [
 
 [[package]]
 name = "sde-sbml"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "roxmltree",
  "sde-core",
@@ -785,7 +785,7 @@ dependencies = [
 
 [[package]]
 name = "sde-sbmlsim"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "roxmltree",
  "sbmlsim-abi",

@@ -3,10 +3,10 @@
 Run the Rust solver in Node 20+ or a browser, with no WebAssembly imports or JavaScript runtime dependencies.
 
 ```sh
-npm install sde-core
+npm install @konigmatt/sde-core
 ```
 
-The package includes the compiled WebAssembly module. Import the loader with `import { createSde } from "sde-core";`.
+The package includes the compiled WebAssembly module. Import the loader with `import { createSde } from "@konigmatt/sde-core";`.
 
 To build from a checkout, install the `wasm32-unknown-unknown` Rust target and run the following from the repository root:
 
@@ -17,7 +17,7 @@ npm --prefix js test
 
 ## Run SBML in Node.js
 
-Save this as `run.mjs` in the repository root and run `node run.mjs`. With the installed package, import from `"sde-core"` instead.
+Save this as `run.mjs` in the repository root and run `node run.mjs`. With the installed package, import from `"@konigmatt/sde-core"` instead.
 The [Ornstein-Uhlenbeck model](https://matthiaskoenig.github.io/sde/examples/ou.xml) uses Itô noise.
 
 ```js

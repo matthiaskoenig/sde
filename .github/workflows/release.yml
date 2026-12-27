@@ -42,7 +42,7 @@ jobs:
           cd "$RUNNER_TEMP/sde-consumer"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
-          import { createSde } from "sde-core";
+          import { createSde } from "@konigmatt/sde-core";
           const engine = await createSde();
           assert.equal(engine.about().version, process.env.GITHUB_REF_NAME.slice(1));
           JS

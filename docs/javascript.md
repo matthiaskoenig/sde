@@ -38,8 +38,9 @@ A method incompatible with the model's interpretation throws an error.
 
 ## Run in Node.js
 
-Install the package from [npm](https://www.npmjs.com/package/sde-core) with
-`npm install sde-core` and import `createSde` from `"sde-core"`. It includes
+Install the package from [npm](https://www.npmjs.com/package/@konigmatt/sde-core) with
+`npm install @konigmatt/sde-core` and import `createSde` from
+`"@konigmatt/sde-core"`. It includes
 the compiled WebAssembly module and needs Node 20 or newer.
 
 In a checkout, run `npm --prefix js run build`, save the following as

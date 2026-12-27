@@ -47,7 +47,7 @@ jobs:
           sha256sum --check --strict SHA256SUMS
           mkdir ../pypi ../npm
           cp sde_core-*.whl sde_core-*.tar.gz ../pypi/
-          cp sde-core-*.tgz ../npm/
+          cp konigmatt-sde-core-*.tgz ../npm/
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: publish-pypi
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: npm
-      url: https://www.npmjs.com/package/sde-core/v/${{ needs.assets.outputs.version }}
+      url: https://www.npmjs.com/package/@konigmatt/sde-core/v/${{ needs.assets.outputs.version }}
     permissions:
       id-token: write
     env:
@@ -98,9 +98,9 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Publish the tested package unless this version is on npm
         run: |
-          if published=$(npm view "sde-core@$VERSION" version 2>&1); then
+          if published=$(npm view "@konigmatt/sde-core@$VERSION" version 2>&1); then
             if [ "$published" = "$VERSION" ]; then
-              echo "sde-core $VERSION is already on npm"
+              echo "@konigmatt/sde-core $VERSION is already on npm"
               exit 0
             fi
           elif ! grep -q E404 <<<"$published"; then
@@ -108,7 +108,7 @@ jobs:
             exit 1
           fi
           # A leading ./ marks a file. npm reads a bare dist/name as a GitHub repository.
-          npm publish "./dist/sde-core-$VERSION.tgz" --access public
+          npm publish "./dist/konigmatt-sde-core-$VERSION.tgz" --access public
 
   crates:
     needs: assets

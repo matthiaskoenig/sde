@@ -10,9 +10,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# PyPI and npm publish the solver as sde-core. Wheels and sdists use the normalized name.
+# PyPI publishes the solver as sde-core. Wheels and sdists use the normalized name.
+# The unscoped name is unavailable on npm. npm pack joins the scope and name with a dash.
 PYTHON_NAME = "sde_core"
-NPM_NAME = "sde-core"
+NPM_NAME = "@konigmatt/sde-core"
+NPM_FILE = "konigmatt-sde-core"
 WHEEL_PLATFORMS = (
     "manylinux_2_28_x86_64",
     "manylinux_2_28_aarch64",
@@ -47,7 +49,7 @@ def bundle(dist: Path, site: Path, version: str) -> None:
     """Verify packaged model data and WASM, then archive the tested site and examples."""
     base = f"sde-{version}"
     python = f"{PYTHON_NAME}-{version}"
-    with tarfile.open(dist / f"{NPM_NAME}-{version}.tgz") as package:
+    with tarfile.open(dist / f"{NPM_FILE}-{version}.tgz") as package:
         for name in ("package.json", "loader.mjs", "runtime/sde.wasm"):
             member = package.extractfile(f"package/{name}")
             if member is None or member.read() != (ROOT / "js" / name).read_bytes():
@@ -75,7 +77,7 @@ def checksums(dist: Path, version: str) -> None:
     """Reject missing, duplicate or unrecognized packages before creating the manifest."""
     python = f"{PYTHON_NAME}-{version}"
     assets = {dist / f"sde-{version}{suffix}" for suffix in ("-examples.zip", "-site.zip")}
-    assets |= {dist / f"{python}.tar.gz", dist / f"{NPM_NAME}-{version}.tgz"}
+    assets |= {dist / f"{python}.tar.gz", dist / f"{NPM_FILE}-{version}.tgz"}
     for platform in WHEEL_PLATFORMS:
         wheels = list(dist.glob(f"{python}-cp313-abi3-{platform}.whl"))
         if len(wheels) != 1:
