@@ -7,6 +7,9 @@
 
 [![CI](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml/badge.svg)](https://github.com/matthiaskoenig/sde/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/matthiaskoenig/sde?label=release)](https://github.com/matthiaskoenig/sde/releases/latest)
+[![PyPI](https://img.shields.io/pypi/v/sde-core?label=pypi)](https://pypi.org/project/sde-core/)
+[![npm](https://img.shields.io/npm/v/sde-core?label=npm)](https://www.npmjs.com/package/sde-core)
+[![crates.io](https://img.shields.io/crates/v/sde-core?label=crates.io)](https://crates.io/crates/sde-core)
 [![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://matthiaskoenig.github.io/sde/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -44,8 +47,14 @@ the XML and update with the model.
 
 ## Python
 
-Download prebuilt wheels from the [latest release](https://github.com/matthiaskoenig/sde/releases/latest).
-Build and install the native package from this checkout:
+Install the [sde-core](https://pypi.org/project/sde-core/) distribution from PyPI. It provides
+the `sde` module. Prebuilt wheels cover CPython 3.13 and newer on Linux, macOS and Windows.
+
+```bash
+pip install sde-core
+```
+
+To build and install the native package from this checkout instead:
 
 ```bash
 uv sync --locked --only-dev
@@ -71,11 +80,22 @@ print(result["mean"][-1])
 Paths have layout `[trajectory][time][state]`. Means and population variances have layout
 `[time][state]`. Invalid inputs raise `ValueError`. See [the Python reference](docs/python.md).
 
+For large samples, `sde.simulate_array` returns selected states at chosen output times as one
+float64 array of shape trajectories × variables × times. It runs on all cores, and blocks of
+trajectories requested with `first_trajectory` combine to the same sample bit for bit.
+
 ## Rust
 
 Use `sde-core` for custom systems implementing `SdeSystem`, and `sde-sbml` for the supported
 SBML subset. `sde-spatial` provides reusable element batches and the Voxstrata CPU lane
-adapter. `sde-api` exposes the same typed requests used by Python and JavaScript.
+adapter. Add the published crates from [crates.io](https://crates.io/crates/sde-core):
+
+```bash
+cargo add sde-core sde-sbml
+```
+
+`sde-sundials` is published too. `sde-api` exposes the same typed requests used by Python and
+JavaScript. It is not on crates.io, so depend on it by git tag. In this checkout, run:
 
 ```bash
 cargo run -p sde-api --example sbml -- examples/transfer.xml
@@ -102,8 +122,16 @@ released compiler. Default Python and WASM builds do not need a runtime C compil
 
 ## JavaScript and WASM
 
-After building the WebAssembly module, save this as `run.mjs` in the repository
-root and run `node run.mjs`. For a browser, see [JavaScript](docs/javascript.md).
+Install the [sde-core](https://www.npmjs.com/package/sde-core) package from npm. It includes
+the compiled WebAssembly module.
+
+```bash
+npm install sde-core
+```
+
+Import `createSde` from `"sde-core"`. In this checkout, build the WebAssembly module, save
+this as `run.mjs` in the repository root and run `node run.mjs`. For a browser, see
+[JavaScript](docs/javascript.md).
 
 ```javascript
 import { readFile } from "node:fs/promises";

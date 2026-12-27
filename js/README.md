@@ -2,7 +2,13 @@
 
 Run the Rust solver in Node 20+ or a browser, with no WebAssembly imports or JavaScript runtime dependencies.
 
-From the repository root, install the `wasm32-unknown-unknown` Rust target and run:
+```sh
+npm install sde-core
+```
+
+The package includes the compiled WebAssembly module. Import the loader with `import { createSde } from "sde-core";`.
+
+To build from a checkout, install the `wasm32-unknown-unknown` Rust target and run the following from the repository root:
 
 ```sh
 npm --prefix js run build
@@ -11,8 +17,8 @@ npm --prefix js test
 
 ## Run SBML in Node.js
 
-Save this as `run.mjs` in the repository root and run `node run.mjs`.
-The [Ornstein-Uhlenbeck model](../examples/ou.xml) uses Itô noise.
+Save this as `run.mjs` in the repository root and run `node run.mjs`. With the installed package, import from `"sde-core"` instead.
+The [Ornstein-Uhlenbeck model](https://matthiaskoenig.github.io/sde/examples/ou.xml) uses Itô noise.
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -31,13 +37,13 @@ const result = engine.simulate({
 console.log(result.times.at(-1), result.mean.at(-1), result.variance.at(-1));
 ```
 
-Each call to `createSde()` instantiates an independent module. Use `createSde({ url })` for another module location or `createSde({ bytes })` for an ArrayBuffer or Uint8Array. All methods on the initialized instance are synchronous. Calls throw on invalid input. Keep large ensembles off the main browser thread.
+Each call to `createSde()` instantiates an independent module. Use `createSde({ url })` for another module location or `createSde({ bytes })` for an ArrayBuffer or Uint8Array. All methods on the initialized instance are synchronous. `engine.modelInfo(model)` returns the state and noise IDs of a model without simulating it. Calls throw on invalid input. Keep large ensembles off the main browser thread.
 
 `paths[trajectory][time][state]` contains individual paths. The mean and population variance use `[time][state]` order. State names are in `model.state_ids`. For annotated SBML, pass `{ kind: "sbml", xml }` as the model. For Stratonovich models choose `euler_heun`. For Itô models use `euler_maruyama` or `drift_implicit_euler_maruyama`. The latter uses Rust Newton iteration for the drift and evaluates diffusion at the start of the step. WebAssembly provides only the Rust nonlinear solver.
 
-In a browser, [fetch the model](../docs/javascript.md) and pass its text to the same API. To install the local package, run `npm install ./js` and import `createSde` from `"sde"`. For an unbundled page, keep `loader.mjs` and `runtime/sde.wasm` together in that relative layout.
+In a browser, [fetch the model](https://matthiaskoenig.github.io/sde/javascript/) and pass its text to the same API. To install a local build, run `npm install ./js`. For an unbundled page, keep `loader.mjs` and `runtime/sde.wasm` together in that relative layout.
 
-For [stiff_ou.xml](../examples/stiff_ou.xml), try drift-implicit Euler-Maruyama. With a time scale of 0.05 and a step of 0.25, the deterministic deviation from the mean shrinks by a factor of six per implicit step. Switching to explicit Euler-Maruyama multiplies it by -4. Stable drift alone does not ensure accurate fluctuations. Reduce the step and compare final variances.
+For [stiff_ou.xml](https://matthiaskoenig.github.io/sde/examples/stiff_ou.xml), try drift-implicit Euler-Maruyama. With a time scale of 0.05 and a step of 0.25, the deterministic deviation from the mean shrinks by a factor of six per implicit step. Switching to explicit Euler-Maruyama multiplies it by -4. Stable drift alone does not ensure accurate fluctuations. Reduce the step and compare final variances.
 
 ## Embed a local process in a voxel update
 
@@ -70,6 +76,6 @@ Apply any host transport to a separate buffer so updates do not depend on voxel 
 
 ## Raw WebAssembly ABI
 
-Reserve 1 byte to 8 MiB with `sde_alloc(len)`. Zero indicates failure. Write UTF-8 JSON at the returned address. Call `sde_simulate(ptr, len)`, `sde_step(ptr, len)` or the input-free `sde_about()`. Status 0 means success and 1 means a JSON error object with an `error` string. Read `sde_output_len()` bytes from `sde_output_ptr()` using a fresh memory view after the call. The module owns this output until the next operation. Release each input with `sde_free(ptr, len)` before allocating another.
+Reserve 1 byte to 8 MiB with `sde_alloc(len)`. Zero indicates failure. Write UTF-8 JSON at the returned address. Call `sde_simulate(ptr, len)`, `sde_step(ptr, len)`, `sde_model_info(ptr, len)` with a model object or the input-free `sde_about()`. Status 0 means success and 1 means a JSON error object with an `error` string. Read `sde_output_len()` bytes from `sde_output_ptr()` using a fresh memory view after the call. The module owns this output until the next operation. Release each input with `sde_free(ptr, len)` before allocating another.
 
 For packed updates, call `sde_prepare(ptr, len)` with the configuration above, using decimal strings for large IDs in JSON. Read `handle` from the output and free the input. The addresses from `sde_batch_state_ptr(handle)` and `sde_batch_increment_ptr(handle)` are byte offsets. Their matching `_len` functions count float64 values. Call `sde_batch_step(handle, time, dt)` or `sde_batch_step_seeded(handle, time, dt, seed, stepIndex)` and check status before reading the end time. The seeded function takes two WebAssembly i64 arguments for the unsigned seed and step index. Use `sde_batch_release(handle)` to release both buffers and the model.

@@ -95,6 +95,31 @@ fn simulate_json(py: Python<'_>, request: &str) -> PyResult<String> {
         .map_err(PyValueError::new_err)
 }
 
+/// Fill a writable contiguous float64 buffer with sample paths; return the layout as JSON.
+#[pyfunction]
+fn simulate_array(py: Python<'_>, request: &str, out: &Bound<'_, PyAny>) -> PyResult<String> {
+    let buffer = PyBuffer::<f64>::get(out)?;
+    if buffer.readonly() || !buffer.is_c_contiguous() {
+        return Err(PyValueError::new_err(
+            "out must be a writable contiguous float64 buffer",
+        ));
+    }
+    // The worker threads fill private memory, so a failed request leaves out unchanged.
+    let mut values = vec![0.0; buffer.item_count()];
+    let info = py
+        .detach(|| sde_api::simulate_array_json(request, &mut values))
+        .map_err(PyValueError::new_err)?;
+    buffer.copy_from_slice(py, &values)?;
+    Ok(info)
+}
+
+/// Describe the states and noise channels of a serialized model.
+#[pyfunction]
+fn model_info_json(py: Python<'_>, model: &str) -> PyResult<String> {
+    py.detach(|| sde_api::model_info_json(model))
+        .map_err(PyValueError::new_err)
+}
+
 /// Advance one step given a serialized request with Wiener increments.
 #[pyfunction]
 fn step_json(py: Python<'_>, request: &str) -> PyResult<String> {
@@ -112,6 +137,8 @@ fn about_json() -> String {
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add_function(wrap_pyfunction!(simulate_json, module)?)?;
+    module.add_function(wrap_pyfunction!(simulate_array, module)?)?;
+    module.add_function(wrap_pyfunction!(model_info_json, module)?)?;
     module.add_function(wrap_pyfunction!(step_json, module)?)?;
     module.add_function(wrap_pyfunction!(about_json, module)?)?;
     module.add_class::<NativeBatch>()?;

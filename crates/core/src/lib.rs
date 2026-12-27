@@ -1,6 +1,7 @@
 //! Fixed-step solvers for systems driven by independent Wiener processes.
 //!
-//! Use [`simulate`] for a seeded ensemble, or [`Stepper`] to interleave local
+//! Use [`simulate`] for a seeded ensemble with statistics, [`simulate_array`] for
+//! large samples at selected output times, or [`Stepper`] to interleave local
 //! stochastic updates with transport and supply your own Wiener increments.
 
 mod diffusion;
@@ -10,7 +11,8 @@ mod stepper;
 
 pub use diffusion::DiffusionLayout;
 pub use ensemble::{
-    NoiseStream, SimulationOptions, SimulationResult, simulate, simulate_with_solver,
+    ArrayOptions, NoiseStream, SimulationOptions, SimulationResult, simulate, simulate_array,
+    simulate_array_parallel, simulate_with_solver,
 };
 pub use nonlinear::{ImplicitEquation, Newton, NonlinearSolver};
 pub use stepper::Stepper;

@@ -15,7 +15,9 @@ __all__ = [
     "StepResult",
     "__version__",
     "about",
+    "model_info",
     "simulate",
+    "simulate_array",
     "step",
 ]
 
@@ -33,6 +35,7 @@ class EngineInfo(TypedDict):
     stepping: str
     nonlinear_solvers: list[str]
     packed_batch: str
+    array: str
     compiled_sbml: bool
 
 
@@ -100,6 +103,77 @@ def simulate(
         },
     }
     return json.loads(_native.simulate_json(json.dumps(request, allow_nan=False)))
+
+
+def simulate_array(
+    model: dict[str, Any] | str,
+    *,
+    times: Sequence[float],
+    trajectories: int,
+    variables: Sequence[str] | None = None,
+    first_trajectory: int = 0,
+    seed: int = 42,
+    t_start: float = 0.0,
+    dt: float = 0.01,
+    method: str = "euler_maruyama",
+    nonlinear_solver: str = "rust",
+    threads: int | None = None,
+    out: Buffer | None = None,
+) -> memoryview:
+    """Simulate sample paths into a float64 array at the output times only.
+
+    The result has the C-order shape (trajectories, variables, times). Wrap it
+    without a copy with numpy.asarray. The variables are state IDs in output
+    order, by default all states of the model. The times are strictly
+    increasing and the first may equal t_start. Each interval between output
+    times is integrated with steps of dt and a shortened last step if needed.
+
+    Trajectory i depends on the seed and i alone. A request for trajectories
+    from first_trajectory therefore returns exactly those rows of one larger
+    request, for any number of threads. The default uses all cores, and the
+    GIL is released during the simulation. A writable contiguous float64
+    buffer of the result size can be passed as out. Invalid requests raise
+    ValueError and leave out unchanged.
+    """
+    times = [float(time) for time in times]
+    if variables is None:
+        variables = model_info(model)["state_ids"]
+    variables = list(variables)
+    shape = (trajectories, len(variables), len(times))
+    if isinstance(trajectories, bool) or not isinstance(trajectories, int) or min(shape) < 1:
+        raise ValueError("expected at least one trajectory, variable and output time")
+    if out is None:
+        view = memoryview(bytearray(8 * shape[0] * shape[1] * shape[2]))
+    else:
+        view = memoryview(out)
+        if view.readonly or not view.c_contiguous or view.format != "d":
+            raise ValueError("out must be a writable contiguous float64 buffer")
+        if view.nbytes != 8 * shape[0] * shape[1] * shape[2]:
+            raise ValueError(f"out must hold {shape[0]} x {shape[1]} x {shape[2]} values")
+        view = view.cast("B")
+    view = view.cast("d", shape)
+    request = {
+        "model": _model(model),
+        "nonlinear_solver": nonlinear_solver,
+        "variables": variables,
+        "threads": threads,
+        "options": {
+            "t_start": t_start,
+            "times": times,
+            "dt": dt,
+            "trajectories": trajectories,
+            "first_trajectory": first_trajectory,
+            "seed": seed,
+            "method": method,
+        },
+    }
+    _native.simulate_array(json.dumps(request, allow_nan=False), view)
+    return view
+
+
+def model_info(model: dict[str, Any] | str) -> ModelInfo:
+    """Return the state and noise IDs and the interpretation of a model, without simulating."""
+    return json.loads(_native.model_info_json(json.dumps(_model(model), allow_nan=False)))
 
 
 def step(

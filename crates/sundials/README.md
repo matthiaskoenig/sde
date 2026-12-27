@@ -1,7 +1,8 @@
 # sde-sundials
 
 Native, serial SUNDIALS KINSOL backend for drift-implicit Euler-Maruyama.
-Run `cargo test --locked -p sde-sundials` with a C11 compiler.
+Add it with `cargo add sde-sundials`. The build needs a C11 compiler.
+In a checkout, run `cargo test --locked -p sde-sundials`.
 
 The files under `vendor/` are an unmodified subset of SUNDIALS 7.9.0,
 from the [upstream release](https://github.com/LLNL/sundials/releases/tag/v7.9.0).

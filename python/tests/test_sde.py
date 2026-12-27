@@ -18,7 +18,7 @@ OU = {
 
 
 def test_engine_version() -> None:
-    assert sde.__version__ == version("sde")
+    assert sde.__version__ == version("sde-core")
     assert sde.about()["contract"] == "sde/1"
     assert sde.about()["version"] == sde.__version__
 

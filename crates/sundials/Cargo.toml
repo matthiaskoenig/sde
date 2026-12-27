@@ -6,6 +6,10 @@ rust-version.workspace = true
 license = "MIT AND BSD-3-Clause"
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
 description = "Native SUNDIALS KINSOL backend for sde-core"
 
 [dependencies]
