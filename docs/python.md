@@ -5,6 +5,22 @@ dictionaries and SBML XML strings. Results contain plain Python lists and
 dictionaries, so there is no NumPy dependency. The extension releases the GIL
 during `simulate` and `step` on individual models.
 
+## Install
+
+Install the `sde-core` distribution from [PyPI](https://pypi.org/project/sde-core/).
+It provides the `sde` module and has no Python dependencies.
+
+```sh
+pip install sde-core
+```
+
+Prebuilt `cp313-abi3` wheels support CPython 3.13 and newer on Linux x86-64
+and ARM64 with glibc 2.28 or later, macOS on Intel or Apple Silicon, and
+Windows x64. Other platforms build the source distribution with stable Rust.
+The examples below read models from the
+[examples directory](https://github.com/matthiaskoenig/sde/tree/main/examples)
+of the repository.
+
 ## Run from a checkout
 
 Install [uv](https://docs.astral.sh/uv/) and stable Rust. From the repository
@@ -85,6 +101,95 @@ ou = {
 }
 result = sde.simulate(ou, t_end=1.0, dt=0.01, trajectories=12, seed=7)
 ```
+
+The `kind` selects the model and all its parameters are required. Every
+built-in model uses Itô noise. `sde.about()["examples"]` lists the kinds.
+
+| `kind` | Parameters | States |
+| --- | --- | --- |
+| `ornstein_uhlenbeck` | `mu`, `tau`, `sigma`, `initial` | `x` |
+| `geometric_brownian` | `mu`, `sigma`, `initial` | `x` |
+| `transfer` | `rate`, `sigma`, `initial_a`, `initial_b` | `A`, `B` |
+| `spatial` | `initial` (2 to 128 values), `transport`, `mu`, `tau`, `sigma` | `element_0`, `element_1`, ... |
+
+`sde.model_info(model)` returns the `state_ids`, the `noise_ids` and the
+`interpretation` of a dictionary or an SBML string without simulating. Use
+it to check variable names before a long run.
+
+## Sample an array at output times
+
+`sde.simulate` returns nested lists for every integration step, with
+statistics, and limits the size of a request. For large samples use
+`sde.simulate_array`. It returns the selected states at the output times
+only, as one float64 array without statistics.
+
+```python
+times = [0.5 * k for k in range(41)]
+samples = sde.simulate_array(
+    ou, times=times, variables=["x"], trajectories=10_000, seed=7, dt=0.01
+)
+print(samples.shape)  # (10000, 1, 41)
+print(samples[0, 0, 40])  # First trajectory, x, at time 20
+```
+
+The result is a `memoryview` with the C-order shape trajectories × variables
+× times. The package has no NumPy dependency. `numpy.asarray(samples)` wraps
+the same memory without a copy. Note that `simulate` orders `paths` as
+trajectory × time × state.
+
+`times` and `trajectories` are required. `variables` are state IDs in the
+order of the second axis, by default all states in `state_ids` order. An
+unknown ID raises `ValueError` and names the states. The other defaults are
+`first_trajectory=0`, `seed=42`, `t_start=0`, `dt=0.01`,
+`method="euler_maruyama"`, `nonlinear_solver="rust"`, `threads=None` and
+`out=None`.
+
+The output times are strictly increasing and independent of the integration
+step. The first may equal `t_start` and then returns the initial state. Each
+interval between consecutive output times, starting at `t_start`, is
+integrated with steps of `dt`. If the interval is not a multiple of `dt`, its
+last step is shortened to reach the output time exactly. A grid may have up
+to 999,999 steps.
+
+### Request trajectories in blocks
+
+Trajectory `i` uses noise stream `i` of the seed and depends on nothing else.
+This is a guarantee of the package:
+
+- A request with `first_trajectory=a` and `trajectories=n` returns exactly
+  the trajectories `a` to `a + n - 1` of a request which starts at 0, bit
+  for bit. Blocks of any size therefore combine to the same sample.
+- The result does not depend on `threads`.
+
+```python
+first = sde.simulate_array(ou, times=times, trajectories=5000, seed=7)
+second = sde.simulate_array(
+    ou, times=times, trajectories=5000, first_trajectory=5000, seed=7
+)
+assert first.tobytes() + second.tobytes() == samples.tobytes()
+```
+
+Different seeds give unrelated streams. Trajectory `i` of `simulate_array`
+also equals path `i` of `simulate` for the same seed when both use the same
+steps, for example with the time grid of `simulate` as output times.
+
+These guarantees hold for one package version on one platform. Results are
+not guaranteed to be bit-identical between operating systems, processor
+architectures or package versions, because mathematical functions of the
+platform and the dependency versions enter the arithmetic. Compare such runs
+in distribution, not bit by bit.
+
+### Threads and buffers
+
+Trajectories are simulated in parallel on `threads` worker threads, by
+default on all available cores. `simulate_array`, `simulate` and `step`
+release the GIL while the native code runs. `simulate` and `step` use one
+thread.
+
+Pass a writable C-contiguous float64 buffer of the result size as `out` to
+reuse memory, for example a NumPy array of the result shape or an
+`array.array("d")`. The returned view then shares its memory. A failed
+request raises `ValueError` and leaves `out` unchanged.
 
 ## Supply your own noise
 

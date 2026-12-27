@@ -1,5 +1,24 @@
 # Rust
 
+## Add the crates
+
+The solver crates are on crates.io. Use `sde-core` for the numerical methods
+and custom systems, `sde-sbml` to read annotated SBML, `sde-spatial` for
+packed local steps and `sde-sundials` for the native KINSOL backend.
+
+```sh
+cargo add sde-core sde-sbml
+```
+
+`sde-api` combines them behind the typed requests shared with Python and
+JavaScript. Its optional compiled SBML backend builds from git, so crates.io
+cannot host it. Depend on it by tag, replacing `vX.Y.Z` with a
+[release](https://github.com/matthiaskoenig/sde/releases):
+
+```sh
+cargo add sde-api --git https://github.com/matthiaskoenig/sde --tag vX.Y.Z
+```
+
 ## Run a conserved transfer
 
 From the repository root, run the supplied example with
@@ -46,6 +65,17 @@ Both states share one Wiener channel with opposite signs. Their sum should
 remain constant up to rounding. Each row of `result.mean` and
 `result.variance` follows `response.model.state_ids`. For one realization,
 read `result.paths[0]` in the same time and state order.
+
+## Sample an array at output times
+
+For large samples, `sde_core::simulate_array` writes selected states at the
+output times into a caller-owned slice of shape trajectories × variables ×
+times, without statistics. `ArrayOptions::first_trajectory` selects a block
+of trajectories. Trajectory `i` depends on the seed and `i` alone, so blocks
+combine to the same sample bit for bit. `simulate_array_parallel` splits a
+request over scoped threads, and `sde_api::simulate_array` does this for the
+shared model requests. See the [Python guide](python.md#sample-an-array-at-output-times)
+for the time grid and the guarantees.
 
 ## Choose a method
 

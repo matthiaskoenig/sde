@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { createSde } from "sde";
+import { createSde } from "sde-core";
 
 const url = new URL("../runtime/sde.wasm", import.meta.url);
 const bytes = await readFile(url);
@@ -26,6 +26,12 @@ test("raw ABI has no imports and rejects invalid pointers and UTF-8", async () =
   assert.equal(wasm.sde_step(ptr + 1, 2), 1);
   wasm.sde_free(ptr, 2);
   assert.equal(wasm.sde_simulate(ptr, 2), 1);
+});
+
+test("model info lists states and noise channels without simulating", async () => {
+  const engine = await createSde();
+  assert.deepEqual(engine.modelInfo(model), engine.simulate({ model, options }).model);
+  assert.throws(() => engine.modelInfo({ kind: "unknown" }), /invalid simulation request/);
 });
 
 test("default, URL and byte loaders reproduce seeded ensembles", async () => {

@@ -38,8 +38,12 @@ A method incompatible with the model's interpretation throws an error.
 
 ## Run in Node.js
 
-After `npm --prefix js run build`, save the following as `run.mjs` at the
-repository root and run `node run.mjs`.
+Install the package from [npm](https://www.npmjs.com/package/sde-core) with
+`npm install sde-core` and import `createSde` from `"sde-core"`. It includes
+the compiled WebAssembly module and needs Node 20 or newer.
+
+In a checkout, run `npm --prefix js run build`, save the following as
+`run.mjs` at the repository root and run `node run.mjs`.
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -53,6 +57,9 @@ const result = engine.simulate({
 });
 console.log(result.model.state_ids, result.mean.at(-1));
 ```
+
+`engine.modelInfo(model)` returns the state and noise IDs and the
+interpretation of a model without simulating it.
 
 Each instance owns independent WebAssembly memory. Simulation is synchronous
 after initialization. Use a worker for large ensembles. For packed updates,

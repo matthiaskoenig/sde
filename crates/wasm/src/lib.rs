@@ -72,6 +72,12 @@ pub extern "C" fn sde_simulate(ptr: *const u8, len: usize) -> u32 {
     run(ptr, len, sde_api::simulate_json)
 }
 
+/// Describe the states and noise channels of a model without simulating it.
+#[unsafe(no_mangle)]
+pub extern "C" fn sde_model_info(ptr: *const u8, len: usize) -> u32 {
+    run(ptr, len, sde_api::model_info_json)
+}
+
 /// Advance by one step using caller-provided Wiener increments.
 #[unsafe(no_mangle)]
 pub extern "C" fn sde_step(ptr: *const u8, len: usize) -> u32 {

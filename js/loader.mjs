@@ -80,6 +80,7 @@ export async function createSde({ url = defaultURL, bytes } = {}) {
 
   return {
     about: () => result(wasm.sde_about()),
+    modelInfo: model => invoke(wasm.sde_model_info, model),
     simulate: request => invoke(wasm.sde_simulate, request),
     step: request => invoke(wasm.sde_step, request),
     prepare,

@@ -178,17 +178,7 @@ impl SimulationOptions {
                 "expected 1 to 500000 trajectories".into(),
             ));
         }
-        // Avoid adding an extra tiny step for roundoff near an integer.
-        let ratio = duration / self.dt;
-        let rounded = ratio.round();
-        let steps = if self.t_start + rounded * self.dt == self.t_end
-            || (ratio - rounded).abs() <= 4.0 * f64::EPSILON * ratio
-        {
-            rounded
-        } else {
-            ratio.ceil()
-        }
-        .max(1.0);
+        let steps = step_count(self.t_start, self.t_end, self.dt);
         if steps > 999_999.0 {
             return Err(Error::InvalidConfig("too many time steps".into()));
         }
@@ -215,4 +205,240 @@ impl SimulationOptions {
         }
         Ok(steps)
     }
+}
+
+/// Steps of size `dt` from `start` to a later `end`, the last one shortened if needed.
+fn step_count(start: f64, end: f64, dt: f64) -> f64 {
+    // Avoid adding an extra tiny step for roundoff near an integer.
+    let ratio = (end - start) / dt;
+    let rounded = ratio.round();
+    if start + rounded * dt == end || (ratio - rounded).abs() <= 4.0 * f64::EPSILON * ratio {
+        rounded
+    } else {
+        ratio.ceil()
+    }
+    .max(1.0)
+}
+
+/// Settings for [`simulate_array`]. The default has no output times.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ArrayOptions {
+    /// Initial time.
+    pub t_start: f64,
+    /// Strictly increasing output times. The first may equal the initial time.
+    pub times: Vec<f64>,
+    /// Nominal positive integration step, independent of the output times.
+    pub dt: f64,
+    /// Number of independent paths.
+    pub trajectories: usize,
+    /// Index of the first path. Path `i` always uses noise stream `i` of the seed.
+    pub first_trajectory: u64,
+    /// Base seed shared by all trajectory streams.
+    pub seed: u64,
+    /// Method compatible with the model interpretation.
+    pub method: Method,
+}
+
+impl Default for ArrayOptions {
+    fn default() -> Self {
+        Self {
+            t_start: 0.0,
+            times: Vec::new(),
+            dt: 0.01,
+            trajectories: 32,
+            first_trajectory: 0,
+            seed: 42,
+            method: Method::EulerMaruyama,
+        }
+    }
+}
+
+/// Start and size of every integration step, and the step count before each output.
+struct Grid {
+    steps: Vec<(f64, f64)>,
+    outputs: Vec<usize>,
+}
+
+impl ArrayOptions {
+    fn check_trajectories(&self) -> Result<(), Error> {
+        if self.trajectories == 0
+            || self
+                .first_trajectory
+                .checked_add(self.trajectories as u64 - 1)
+                .is_none()
+        {
+            return Err(Error::InvalidConfig(
+                "expected at least one trajectory with indices below 2^64".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Values for one trajectory, and a check of the caller's buffer.
+    fn stride(&self, variables: usize, out: &[f64]) -> Result<usize, Error> {
+        self.check_trajectories()?;
+        let stride = variables.saturating_mul(self.times.len());
+        if stride == 0 {
+            return Err(Error::InvalidConfig(
+                "expected at least one variable and one output time".into(),
+            ));
+        }
+        if self.trajectories.checked_mul(stride) != Some(out.len()) {
+            return Err(Error::InvalidConfig(format!(
+                "expected an output of {} trajectories x {variables} variables x {} times",
+                self.trajectories,
+                self.times.len()
+            )));
+        }
+        Ok(stride)
+    }
+
+    fn grid(&self) -> Result<Grid, Error> {
+        check_step_size(self.dt)?;
+        if !self.t_start.is_finite() {
+            return Err(Error::InvalidConfig("t_start must be finite".into()));
+        }
+        let mut steps = Vec::new();
+        let mut outputs = Vec::with_capacity(self.times.len());
+        let mut current = self.t_start;
+        for (index, &target) in self.times.iter().enumerate() {
+            if !target.is_finite() || target < current || (index > 0 && target == current) {
+                return Err(Error::InvalidConfig(
+                    "output times must be finite, strictly increasing and not before t_start"
+                        .into(),
+                ));
+            }
+            if target > current {
+                let count = step_count(current, target, self.dt);
+                if steps.len() as f64 + count > 999_999.0 {
+                    return Err(Error::InvalidConfig("too many time steps".into()));
+                }
+                let (start, count) = (current, count as usize);
+                for i in 1..=count {
+                    let next = if i == count {
+                        target
+                    } else {
+                        start + i as f64 * self.dt
+                    };
+                    if next <= current || next > target {
+                        return Err(Error::InvalidConfig(
+                            "dt is too small to advance the time grid".into(),
+                        ));
+                    }
+                    steps.push((current, next - current));
+                    current = next;
+                }
+            }
+            outputs.push(steps.len());
+        }
+        Ok(Grid { steps, outputs })
+    }
+}
+
+/// Simulate independent trajectories into a caller-owned array, at the output times only.
+///
+/// `out` has the C-order shape trajectories x variables x times. `variables`
+/// selects state indices in output order. Each interval between consecutive
+/// output times, starting at `t_start`, is integrated with steps of `dt` and a
+/// shortened last step if needed. No ensemble statistics are computed.
+///
+/// Trajectory `i` draws from [`NoiseStream`] `i` of the seed alone. The request
+/// `(seed, first_trajectory = a, trajectories = n)` therefore returns exactly
+/// the trajectories `a..a + n` of the request `(seed, 0, a + n)`. An error leaves
+/// `out` partially written. A grid may have up to 999,999 steps.
+pub fn simulate_array(
+    system: &impl SdeSystem,
+    initial: &[f64],
+    options: &ArrayOptions,
+    variables: &[usize],
+    solver: impl NonlinearSolver,
+    out: &mut [f64],
+) -> Result<(), Error> {
+    let n = system.dimension();
+    let m = system.noise_dimension();
+    if initial.len() != n {
+        return Err(Error::InvalidConfig(format!("expected {n} initial values")));
+    }
+    if let Some(variable) = variables.iter().find(|&&variable| variable >= n) {
+        return Err(Error::InvalidConfig(format!(
+            "variable index {variable} exceeds the {n} states"
+        )));
+    }
+    let stride = options.stride(variables.len(), out)?;
+    let grid = options.grid()?;
+    check_finite(initial, "initial")?;
+    let mut stepper = Stepper::with_solver(system, options.method, solver)?;
+    let samples = options.times.len();
+    let mut increments = vec![0.0; m];
+    let mut state = vec![0.0; n];
+    for (index, block) in out.chunks_exact_mut(stride).enumerate() {
+        let id = options.first_trajectory + index as u64;
+        let mut stream = (m > 0).then(|| NoiseStream::new(options.seed, id));
+        state.copy_from_slice(initial);
+        let mut done = 0;
+        for (sample, &count) in grid.outputs.iter().enumerate() {
+            for &(t, h) in &grid.steps[done..count] {
+                if let Some(stream) = &mut stream {
+                    stream.fill(h, &mut increments)?;
+                }
+                stepper.step(system, t, &mut state, h, &increments)?;
+            }
+            done = count;
+            for (row, &variable) in variables.iter().enumerate() {
+                block[row * samples + sample] = state[variable];
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Split an array request into contiguous blocks of trajectories on scoped threads.
+///
+/// `block` receives the options and the part of `out` for one block. It creates
+/// the system and solver of its thread and calls [`simulate_array`]. `variables`
+/// is the number of selected states. The result does not depend on `threads`,
+/// because every trajectory owns its noise stream. With one thread, `block` runs
+/// on the calling thread. Of several failing blocks, the first one is reported.
+pub fn simulate_array_parallel(
+    options: &ArrayOptions,
+    variables: usize,
+    threads: usize,
+    out: &mut [f64],
+    block: impl Fn(&ArrayOptions, &mut [f64]) -> Result<(), Error> + Sync,
+) -> Result<(), Error> {
+    let stride = options.stride(variables, out)?;
+    if threads == 0 {
+        return Err(Error::InvalidConfig("expected at least one thread".into()));
+    }
+    let size = options
+        .trajectories
+        .div_ceil(threads.min(options.trajectories));
+    if size == options.trajectories {
+        return block(options, out);
+    }
+    let block = &block;
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = out
+            .chunks_mut(size * stride)
+            .enumerate()
+            .map(|(index, part)| {
+                let options = ArrayOptions {
+                    first_trajectory: options.first_trajectory + (index * size) as u64,
+                    trajectories: part.len() / stride,
+                    ..options.clone()
+                };
+                scope.spawn(move || block(&options, part))
+            })
+            .collect();
+        let results: Vec<_> = workers
+            .into_iter()
+            .map(|worker| {
+                worker
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect();
+        results.into_iter().collect()
+    })
 }

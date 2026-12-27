@@ -784,7 +784,7 @@ wheels = [
 ]
 
 [[package]]
-name = "sde"
+name = "sde-core"
 source = { editable = "." }
 
 [package.dev-dependencies]

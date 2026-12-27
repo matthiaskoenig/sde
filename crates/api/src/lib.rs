@@ -1,8 +1,8 @@
 //! Shared, versioned requests for the standalone SDE bindings.
 
 use sde_core::{
-    DiffusionLayout, Error, Interpretation, Method, Newton, NonlinearSolver, SdeSystem,
-    SimulationOptions, SimulationResult, Stepper,
+    ArrayOptions, DiffusionLayout, Error, Interpretation, Method, Newton, NonlinearSolver,
+    SdeSystem, SimulationOptions, SimulationResult, Stepper,
 };
 use sde_sbml::SbmlSystem;
 use serde::{Deserialize, Serialize};
@@ -153,6 +153,39 @@ pub struct SimulationResponse {
     /// Time points, sample paths, ensemble means, and population variances.
     #[serde(flatten)]
     pub result: SimulationResult,
+}
+
+/// A request for sample paths as one array, shared by the native bindings.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArrayRequest {
+    /// Mathematical model and its parameters.
+    pub model: ModelSpec,
+    /// Output times, integration step, trajectory range, seed and method.
+    #[serde(default)]
+    pub options: ArrayOptions,
+    /// State identifiers in output order. All states in model order if omitted.
+    #[serde(default)]
+    pub variables: Option<Vec<String>>,
+    /// Nonlinear solver for drift-implicit integration.
+    #[serde(default)]
+    pub nonlinear_solver: NonlinearBackend,
+    /// Worker threads. All available cores if omitted. Results do not depend on it.
+    #[serde(default)]
+    pub threads: Option<usize>,
+}
+
+/// Layout of a filled sample array.
+#[derive(Debug, Serialize)]
+pub struct ArrayInfo {
+    /// Binding contract identifier.
+    pub contract: &'static str,
+    /// Model state and noise metadata.
+    pub model: ModelInfo,
+    /// State identifiers along the second axis.
+    pub variables: Vec<String>,
+    /// Trajectories, variables and output times, in C order.
+    pub shape: [usize; 3],
 }
 
 /// One externally orchestrated local step, suitable for transport/reaction splitting.
@@ -476,6 +509,67 @@ pub fn simulate(request: &SimulationRequest) -> Result<SimulationResponse, Error
     })
 }
 
+/// Read the state and noise layout of a model without simulating it.
+pub fn model_info(model: &ModelSpec) -> Result<ModelInfo, Error> {
+    Ok(build(model)?.2)
+}
+
+/// Simulate sample paths into `out` in the C-order shape trajectories x variables x times.
+///
+/// See [`sde_core::simulate_array`] for the time grid and the trajectory streams.
+/// The array does not depend on the thread count or on how a range of
+/// trajectories is split over requests. An error leaves `out` partially written.
+pub fn simulate_array(request: &ArrayRequest, out: &mut [f64]) -> Result<ArrayInfo, Error> {
+    let (system, initial, info) = build(&request.model)?;
+    let options = &request.options;
+    check_stability(&request.model, options.dt, options.method)?;
+    nonlinear_solver(request.nonlinear_solver, options.method)?;
+    let variables = request
+        .variables
+        .as_ref()
+        .unwrap_or(&info.state_ids)
+        .clone();
+    let indices = variables
+        .iter()
+        .map(|variable| {
+            info.state_ids
+                .iter()
+                .position(|id| id == variable)
+                .ok_or_else(|| {
+                    Error::InvalidConfig(format!(
+                        "unknown variable {variable:?}; the states are {:?}",
+                        info.state_ids
+                    ))
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let threads = match request.threads {
+        Some(threads) => threads,
+        None => std::thread::available_parallelism().map_or(1, usize::from),
+    };
+    // The first worker takes the validated system. Others build their own,
+    // since a system keeps scratch space which threads cannot share.
+    let built = std::sync::Mutex::new(Some((system, initial)));
+    sde_core::simulate_array_parallel(options, indices.len(), threads, out, |part, block| {
+        let taken = built.lock().ok().and_then(|mut slot| slot.take());
+        let (system, initial) = match taken {
+            Some(pair) => pair,
+            None => {
+                let (system, initial, _) = build(&request.model)?;
+                (system, initial)
+            }
+        };
+        let solver = nonlinear_solver(request.nonlinear_solver, part.method)?;
+        sde_core::simulate_array(&system, &initial, part, &indices, solver, block)
+    })?;
+    Ok(ArrayInfo {
+        contract: CONTRACT,
+        model: info,
+        shape: [options.trajectories, variables.len(), options.times.len()],
+        variables,
+    })
+}
+
 /// Apply one caller-driven step without drawing random numbers or owning transport state.
 pub fn step(request: &StepRequest) -> Result<StepResponse, Error> {
     let (system, _, _) = build(&request.model)?;
@@ -528,6 +622,18 @@ pub fn step_json(input: &str) -> Result<String, String> {
     serde_json::to_string(&response).map_err(|error| error.to_string())
 }
 
+/// Decode a model and return its state and noise layout as JSON.
+pub fn model_info_json(input: &str) -> Result<String, String> {
+    let info = model_info(&decode(input)?).map_err(|error| error.to_string())?;
+    serde_json::to_string(&info).map_err(|error| error.to_string())
+}
+
+/// Decode and execute an array request into `out`, returning its layout as JSON.
+pub fn simulate_array_json(input: &str, out: &mut [f64]) -> Result<String, String> {
+    let info = simulate_array(&decode(input)?, out).map_err(|error| error.to_string())?;
+    serde_json::to_string(&info).map_err(|error| error.to_string())
+}
+
 /// Return binding capabilities without loading a model or drawing random numbers.
 pub fn about_json() -> String {
     serde_json::json!({
@@ -542,6 +648,7 @@ pub fn about_json() -> String {
         "sbml_namespace": sde_sbml::SDE_NAMESPACE,
         "stepping": "fixed_step_caller_supplied_wiener_increments",
         "packed_batch": "element_major_f64",
+        "array": "trajectory_variable_time_f64",
     })
     .to_string()
 }

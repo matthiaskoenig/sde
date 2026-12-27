@@ -106,16 +106,19 @@ to `main` can publish the site using the `github-pages` environment.
 
 ## Install a GitHub release
 
-Download the wheel for your platform and the examples ZIP from
-[GitHub Releases](https://github.com/matthiaskoenig/sde/releases). The
+The registries serve the same files: `pip install sde-core`,
+`npm install sde-core` and `cargo add sde-core`. To install from
+[GitHub Releases](https://github.com/matthiaskoenig/sde/releases) instead,
+download the wheel for your platform and the examples ZIP. The
 `cp313-abi3` wheels support regular CPython 3.13 and newer on Linux x86-64
-with glibc 2.28 or later, macOS on Intel or Apple Silicon, and Windows x64.
+and ARM64 with glibc 2.28 or later, macOS on Intel or Apple Silicon, and
+Windows x64.
 Use a fresh directory containing just the selected wheel and examples ZIP.
 For example, on a POSIX shell with Python 3.13 installed, run the following.
 
 ```sh
 uv venv --python 3.13
-uv pip install ./sde-*.whl
+uv pip install ./sde_core-*.whl
 unzip sde-*-examples.zip
 uv run --no-project python - <<'PY'
 from pathlib import Path
@@ -130,8 +133,9 @@ PY
 The wheels use the portable Rust solver. For optional SUNDIALS or compiled
 SBML support, follow the native build instructions above from a matching
 source checkout. The `.tar.gz` file is the Python source distribution.
-Install the JavaScript package with `npm install ./sde-0.1.0.tgz` for the
-initial release. It includes the compiled WebAssembly module. To run the
+Install the JavaScript package with `npm install ./sde-core-X.Y.Z.tgz`,
+replacing `X.Y.Z` with the release version. It includes the compiled
+WebAssembly module. To run the
 static site locally, extract the site ZIP into an empty directory, switch to
 that directory and run `python -m http.server 8000 --bind 127.0.0.1`.
 
@@ -144,14 +148,44 @@ that directory and run `python -m http.server 8000 --bind 127.0.0.1`.
    repository root with the development environment installed. Replace
    `vX.Y.Z` with the actual tag throughout. Wait for CI to pass on the
    release commit before creating and pushing its annotated tag.
-3. The Release workflow tests the four installed wheels, the installed
+3. The Release workflow tests the five installed wheels, the installed
    Python source package and the JavaScript package, then creates a draft
    containing those files, the examples and site ZIPs and `SHA256SUMS`.
-   It does not publish to PyPI or npm.
+   It does not publish to the registries.
 4. Download the draft assets to an empty directory and run
    `sha256sum --check SHA256SUMS` there. Review the notes and test the
    downloads before publishing the draft on GitHub.
+5. Publishing the draft starts the Publish workflow. It verifies the
+   checksums of the published files, then uploads the wheels and source
+   distribution to PyPI, the JavaScript package to npm and the crates
+   `sde-core`, `sde-sbml`, `sde-spatial` and `sde-sundials` to crates.io.
+   Registry versions are permanent, so review the draft before this step.
 
 If an upload is interrupted, rerun the failed draft job. Existing assets
 must have identical checksums. A conflict requires review of the draft
 before retrying. The workflow refuses to replace a published release.
+
+If a Publish job fails, rerun it, or start the workflow manually with the
+release tag. Versions which a registry already holds are skipped.
+
+## Configure registry publishing
+
+The Publish workflow authenticates with OpenID Connect trusted publishing
+and stores no registry tokens. Each registry trusts the repository
+`matthiaskoenig/sde`, the workflow `publish.yml` and one GitHub environment.
+Create the environments `pypi`, `npm` and `crates-io` in the repository
+settings. Required reviewers on them add an approval before each upload.
+
+- On PyPI, add a pending trusted publisher for the project `sde-core` with
+  the environment `pypi`. The first workflow run creates the project.
+- On npm and crates.io a package must exist before it can trust a workflow.
+  Publish the first version by hand from the release tag after the draft
+  is published. Run `npm publish sde-core-X.Y.Z.tgz --access public` on the
+  downloaded release file, and `cargo publish --locked -p` for `sde-core`,
+  `sde-sbml`, `sde-spatial` and `sde-sundials` in this order. Then add the
+  trusted publisher in the settings of the npm package with the environment
+  `npm`, and of each crate with the environment `crates-io`. Rerun the failed
+  Publish jobs to confirm the configuration.
+
+`sde-api` is not published to crates.io because its optional compiled SBML
+backend depends on sbmlsim-core by git tag.

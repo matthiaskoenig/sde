@@ -42,7 +42,7 @@ jobs:
           cd "$RUNNER_TEMP/sde-consumer"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
-          import { createSde } from "sde";
+          import { createSde } from "sde-core";
           const engine = await createSde();
           assert.equal(engine.about().version, process.env.GITHUB_REF_NAME.slice(1));
           JS
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -84,7 +84,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: PyO3/maturin-action@v1.51.0
         with:
-          target: x86_64
+          target: ${{ runner.arch == 'ARM64' && 'aarch64' || 'x86_64' }}
           manylinux: "2_28"
           maturin-version: v1.16.0
           args: --locked --release --out dist --interpreter /opt/python/cp313-cp313/bin/python
