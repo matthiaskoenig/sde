@@ -78,6 +78,37 @@ fn equals_ensemble_paths_on_its_grid_in_requested_variable_order() {
 }
 
 #[test]
+fn output_times_on_a_decimal_grid_take_no_extra_step() {
+    // 2.01 - 2.0 is not 0.01 in binary: the count of steps must absorb the roundoff of
+    // the difference, or an extra tiny step shifts the noise stream from there on.
+    for dt in [0.01, 0.05, 0.3] {
+        let ensemble = SimulationOptions {
+            t_end: 10.0,
+            dt,
+            trajectories: 2,
+            seed: 11,
+            ..Default::default()
+        };
+        let reference = simulate(&Pair, &INITIAL, &ensemble).unwrap();
+        let times = &reference.times;
+        let out = array(&options(times, dt, 0, 2), &[0, 1]).unwrap();
+        for (trajectory, path) in reference.paths.iter().enumerate() {
+            for (sample, state) in path.iter().enumerate() {
+                for variable in 0..2 {
+                    let value = out[(trajectory * 2 + variable) * times.len() + sample];
+                    assert_eq!(
+                        value.to_bits(),
+                        state[variable].to_bits(),
+                        "dt {dt}, time {}",
+                        times[sample]
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn output_times_do_not_change_the_integration_grid() {
     // Steps of 0.25 are exact in binary, so both requests take identical steps.
     let ensemble = SimulationOptions {
