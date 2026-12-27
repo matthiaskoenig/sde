@@ -1,8 +1,9 @@
 {
-  "name": "sde-core",
-  "version": "0.1.2",
+  "name": "@konigmatt/sde-core",
+  "version": "0.1.3",
   "description": "Seeded stochastic differential equation simulations in WebAssembly",
   "license": "MIT",
+  "publishConfig": { "access": "public" },
   "keywords": ["sde", "stochastic", "simulation", "sbml", "wasm", "webassembly"],
   "homepage": "https://matthiaskoenig.github.io/sde/javascript/",
   "bugs": "https://github.com/matthiaskoenig/sde/issues",

@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { createSde } from "sde-core";
+import { createSde } from "@konigmatt/sde-core";
 
 const url = new URL("../runtime/sde.wasm", import.meta.url);
 const bytes = await readFile(url);

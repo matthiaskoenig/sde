@@ -107,7 +107,7 @@ to `main` can publish the site using the `github-pages` environment.
 ## Install a GitHub release
 
 The registries serve the same files: `pip install sde-core`,
-`npm install sde-core` and `cargo add sde-core`. To install from
+`npm install @konigmatt/sde-core` and `cargo add sde-core`. To install from
 [GitHub Releases](https://github.com/matthiaskoenig/sde/releases) instead,
 download the wheel for your platform and the examples ZIP. The
 `cp313-abi3` wheels support regular CPython 3.13 and newer on Linux x86-64
@@ -133,7 +133,7 @@ PY
 The wheels use the portable Rust solver. For optional SUNDIALS or compiled
 SBML support, follow the native build instructions above from a matching
 source checkout. The `.tar.gz` file is the Python source distribution.
-Install the JavaScript package with `npm install ./sde-core-X.Y.Z.tgz`,
+Install the JavaScript package with `npm install ./konigmatt-sde-core-X.Y.Z.tgz`,
 replacing `X.Y.Z` with the release version. It includes the compiled
 WebAssembly module. To run the
 static site locally, extract the site ZIP into an empty directory, switch to
@@ -180,7 +180,7 @@ settings. Required reviewers on them add an approval before each upload.
   the environment `pypi`. The first workflow run creates the project.
 - On npm and crates.io a package must exist before it can trust a workflow.
   Publish the first version by hand from the release tag after the draft
-  is published. Run `npm publish ./sde-core-X.Y.Z.tgz --access public` on the
+  is published. Run `npm publish ./konigmatt-sde-core-X.Y.Z.tgz --access public` on the
   downloaded release file, and `cargo publish --locked -p` for `sde-core`,
   `sde-sbml`, `sde-spatial` and `sde-sundials` in this order. Then add the
   trusted publisher in the settings of the npm package with the environment
