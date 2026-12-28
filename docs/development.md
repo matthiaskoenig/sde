@@ -67,7 +67,7 @@ cargo test --locked --manifest-path integrations/sbmlsim-core/Cargo.toml --featu
 
 The second command needs Node and a C compiler. It executes generated coefficient kernels
 in native C and WebAssembly. SUNDIALS sources are vendored and compiled into the optional
-native backend. Compiler integration is pinned to the latest released sbmlsim-core tag.
+native backend. Compiler integration is pinned to the latest sbmlsim-core release on crates.io.
 No native libraries are installed globally.
 
 Use a fresh wheel output directory when changing package versions. To return
@@ -186,8 +186,8 @@ The names `sde` on all three registries belong to other projects. npm also
 rejects the unscoped name `sde-core` as too similar to an existing package,
 so the JavaScript package uses the scope of the publishing npm account.
 Version 0.1.2 is on PyPI and GitHub only. `sde-api` is not published to
-crates.io because its optional compiled SBML backend depends on
-sbmlsim-core by git tag.
+crates.io because its optional compiled SBML backend is the crate
+`sde-sbmlsim`, a separate Cargo workspace which is not published.
 
 The trusted publishers are configured in the settings of the PyPI project,
 of the npm package and of each crate. Check these settings first if a

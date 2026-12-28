@@ -11,8 +11,8 @@ cargo add sde-core sde-sbml
 ```
 
 `sde-api` combines them behind the typed requests shared with Python and
-JavaScript. Its optional compiled SBML backend builds from git, so crates.io
-cannot host it. Depend on it by tag, replacing `vX.Y.Z` with a
+JavaScript. Its optional compiled SBML backend, `sde-sbmlsim`, is not on
+crates.io, so neither is `sde-api`. Depend on it by tag, replacing `vX.Y.Z` with a
 [release](https://github.com/matthiaskoenig/sde/releases):
 
 ```sh
