@@ -1,6 +1,6 @@
 {
   "name": "@konigmatt/sde-core",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Seeded stochastic differential equation simulations in WebAssembly",
   "license": "MIT",
   "publishConfig": { "access": "public" },
