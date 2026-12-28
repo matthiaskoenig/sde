@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-# The optional sde-sbmlsim dependency builds from git and cannot resolve on crates.io.
+# The optional sde-sbmlsim dependency is a separate workspace which is not on crates.io.
 publish = false
 
 [dependencies]
