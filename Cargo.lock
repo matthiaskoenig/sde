@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "sde-api"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "sde-core",
  "sde-sbml",
@@ -862,7 +862,7 @@ dependencies = [
 
 [[package]]
 name = "sde-core"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "rand",
  "rand_chacha",
@@ -873,7 +873,7 @@ dependencies = [
 
 [[package]]
 name = "sde-python"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "pyo3",
  "sde-api",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "sde-sbml"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "roxmltree 0.21.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "sde-core",
@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "sde-sbmlsim"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "roxmltree 0.21.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "sbmlsim-abi",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "sde-spatial"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "sde-core",
  "sde-sbml",
@@ -913,7 +913,7 @@ dependencies = [
 
 [[package]]
 name = "sde-sundials"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "cc",
  "sde-core",
@@ -921,7 +921,7 @@ dependencies = [
 
 [[package]]
 name = "sde-wasm"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "sde-api",
  "serde_json",
